@@ -81,6 +81,10 @@ hip_ptr allocate_gpu(std::size_t sz)
 }
 ```
 
+See also:
+
+* [CppCoreGuidelines: R: Resource management](https://github.com/isocpp/CppCoreGuidelines/blob/master/CppCoreGuidelines.md#S-resource)
+
 Raw loops
 ---------
 
