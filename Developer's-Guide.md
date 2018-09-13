@@ -41,9 +41,24 @@ We use standard C++ naming scheme. So everything is named with `snake_case` exce
 
 All macros must be prefixed with `MIGRAPH_`. A macro should only be used unless absolutely necessary. We don't use a macro when it can be written as a function or variable.
 
+See also:
+
+* [CppCoreGuidelines: Enum.1: Prefer enumerations over macros](https://github.com/isocpp/CppCoreGuidelines/blob/master/CppCoreGuidelines.md#enum1-prefer-enumerations-over-macros)
+* [CppCoreGuidelines: ES.31: Don't use macros for constants or "functions"](https://github.com/isocpp/CppCoreGuidelines/blob/master/CppCoreGuidelines.md#es31-dont-use-macros-for-constants-or-functions)
+* [CppCoreGuidelines: ES.32: Use ALL_CAPS for all macro names](https://github.com/isocpp/CppCoreGuidelines/blob/master/CppCoreGuidelines.md#Res-ALL_CAPS)
+* [CppCoreGuidelines: ES.33: If you must use macros, give them unique names](https://github.com/isocpp/CppCoreGuidelines/blob/master/CppCoreGuidelines.md#Res-MACROS)
+
 We use C++11 `using` type alias instead of `typedef`. So we will write `using my_int = int` instead of `typedef int my_int`. This is to make it consistent with templated type aliases, which must be written with `using`.
 
+See also:
+
+* [CppCoreGuidelines: T.43: Prefer using over typedef for defining aliases](https://github.com/isocpp/CppCoreGuidelines/blob/master/CppCoreGuidelines.md#t43-prefer-using-over-typedef-for-defining-aliases)
+
 We use `nullptr` instead of `NULL` or `0`.
+
+See also:
+
+* [CppCoreGuidelines: ES.47: Use nullptr rather than 0 or NULL](https://github.com/isocpp/CppCoreGuidelines/blob/master/CppCoreGuidelines.md#es47-use-nullptr-rather-than-0-or-null)
 
 Manage Pointers
 ---------------
