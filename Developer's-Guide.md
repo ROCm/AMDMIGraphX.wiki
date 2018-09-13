@@ -114,6 +114,11 @@ Also, algorithms can be optimized much further than just basic raw loops, so the
 
 If there isn't an algorithm able to replace a raw loop, it might be a good idea to add a new algorithm to handle it.
 
+See also:
+
+* [CppCoreGuidelines: P.1: Express ideas directly in code](https://github.com/isocpp/CppCoreGuidelines/blob/master/CppCoreGuidelines.md#p1-express-ideas-directly-in-code)
+* [Better Code](http://sean-parent.stlab.cc/presentations/2017-01-25-better-code/2017-01-25-better-code.pdf)
+
 Type Erasure
 ------------
 
@@ -125,3 +130,5 @@ We use type erasure for dynamic polymorphism instead of inheritance because inhe
 * Can be good as a global variable
 
 To help with writing the boilerplate needed for type erasure we use a python template script to generate the type erasure code. This can be found under `tools/` directory. This requires python 3.6 to use. Calling `make generate` will generate code for all headers under `tools/include` and place them in `src/include/migraph`. This can be necessary when there are interface changes or new type erased classes are added.
+
+* [Value Semantics and Concept-based Polymorphism](http://sean-parent.stlab.cc/presentations/2013-09-24-value-semantics/value-semantics.pdf)
