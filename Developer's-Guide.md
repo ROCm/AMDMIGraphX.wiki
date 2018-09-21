@@ -34,7 +34,7 @@ int main()
 
 The `test.hpp` header provides some tools useful for testing values such as `EXPECT` macro which will check the value and then print out a message if the predicate is false.
 
-All tests under `test/` are ran without using the gpu backend since we can use more tools when running the tests(such as address sanitizers or coverage reports). If a test needs the gpu backend it can be placed in the `miopen/` directory.
+All tests under `test/` are ran without using the gpu backend since we can use more tools when running the tests(such as address sanitizers or coverage reports). If a test needs the gpu backend it can be placed in the `gpu/` directory.
 
 If a test uses onnx it can be placed in the `onnx/` directory.
 
