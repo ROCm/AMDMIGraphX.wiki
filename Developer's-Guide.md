@@ -34,6 +34,8 @@ All tests under `test/` are ran without using the gpu backend since we can use m
 
 If a test uses onnx it can be placed in the `onnx/` directory.
 
+Tests need to be thorough, fast, isolated, consistently repeatable, and as simple as possible. We strive to have as much coverage as possible in our unit tests. As such, we try to have tests both for normal behavior and for error conditions.
+
 Style
 -----
 
