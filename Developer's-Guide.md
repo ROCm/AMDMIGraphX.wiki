@@ -11,7 +11,11 @@ All pull requests submitted will go through jenkins testing and review. To pass 
 3. The code is formatted with `clang-format-5.0`.
 4. All unit tests pass on both gcc and hcc when running `make check`.
 
-A pull request should be for one feature. Do not submit pull requests with multiple features in it. Consider splitting it multiple smaller pull requests.
+First, a pull request should be for one feature. Do not submit pull requests with multiple features in it. Consider splitting it multiple smaller pull requests.
+
+Secondly, make sure you have proper tests to verify your pull request works as expected. Pull requests will not be accepted without the proper tests!
+
+Third, the pull request should include the related documentation changes.
 
 Tests
 -----
