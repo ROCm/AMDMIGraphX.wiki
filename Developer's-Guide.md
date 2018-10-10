@@ -138,3 +138,7 @@ We use type erasure for dynamic polymorphism instead of inheritance because inhe
 To help with writing the boilerplate needed for type erasure we use a python template script to generate the type erasure code. This can be found under `tools/` directory. This requires python 3.6 to use. Calling `make generate` will generate code for all headers under `tools/include` and place them in `src/include/migraph`. This can be necessary when there are interface changes or new type erased classes are added.
 
 * [Value Semantics and Concept-based Polymorphism](http://sean-parent.stlab.cc/presentations/2013-09-24-value-semantics/value-semantics.pdf)
+* [Implementing Type Erasure in C++, with an Emphasis on Iterator Type Erasure](https://www.artima.com/cppsource/type_erasure2.html)
+* [CppCon 2014: Zach Laine "Pragmatic Type Erasure: Solving OOP Problems w/ Elegant Design Pattern"](https://www.youtube.com/watch?time_continue=2&v=0I0FD3N5cgM)
+* [Inheritance Is The Base Class of Evil](https://channel9.msdn.com/Events/GoingNative/2013/Inheritance-Is-The-Base-Class-of-Evil)
+* [Fundamentals of Generic Programming](http://stepanovpapers.com/DeSt98.pdf)
