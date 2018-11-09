@@ -20,13 +20,17 @@ Either install a pre-built version 0.1 of MIGraphX (where?) or follow instructio
 Set up your compiler and linker environment to use MIGraphX headers at compilation and to link against MIGraphX libraries. If MIGraphX is installed at $(MIGRAPHX), the following Makefile definitions can be used with g++:
 `
 CXXFLAGS=-std=c++14
+
 MIGRAPHX_INCLUDES= -I $(MIGRAPHX)/src/include -I $(MIGRAPHX)/src/targets/gpu/include
+
 MIGRAPHX_LIBS = -L $(MIGRAPH)/build/src -lmigraph -L $(MIGRAPHX)/build/src/onnx -lmigraph_onnx -L $(MIGRAPHX)/build/src/targets/gpu -lmigraph_gpu
 `
 Add MIGraphX header definitions to the program source. For this example, the following are used:
 `
 #include <migraph/onnx.hpp>
+
 #include <migraph/gpu/hip.hpp>
+
 #include <migraph/gpu/target.hpp>
 `
 
@@ -38,10 +42,15 @@ MIGraphX works with a variety of ONNX files. For this example, we will use a [tr
 Once we have pytorch installed, the following python code creates our ONNX file:
 `
 import torch
+
 import torchvision.models as models
+
 batch_size = 1
+
 resnet50 = models.resnet50(pretrained=True)
+
 resnet50.eval()
+
 torch.onnx.export(resnet50, torch.randn(batch_size,3,224,224), "resnet50.onnx")
 `
 
