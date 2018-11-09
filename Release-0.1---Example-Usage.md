@@ -25,6 +25,13 @@ Set up your compiler and linker environment to use MIGraphX headers at compilati
 
 > MIGRAPHX_LIBS = -L $(MIGRAPH)/build/src -lmigraph -L $(MIGRAPHX)/build/src/onnx -lmigraph_onnx -L $(MIGRAPHX)/build/src/targets/gpu -lmigraph_gpu
 
+Add MIGraphX header definitions to the program source. For this example, the following are used:
+> #include <migraph/onnx.hpp>
+
+> #include <migraph/gpu/hip.hpp>
+
+> #include <migraph/gpu/target.hpp>
+
 ## Importing ONNX into MIGraph
 
 ## Compiling the model
