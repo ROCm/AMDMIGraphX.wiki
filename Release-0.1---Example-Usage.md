@@ -18,21 +18,32 @@ Either install a pre-built version 0.1 of MIGraphX (where?) or follow instructio
 * MIGraphX uses the Google Protobuf library.  The default version of this library provided with distributions such as Ubuntu (libprotobuf-dev) is not configured with large enough buffers for MIGraphX.  One way around this is to build libprotobuf from source.  Version v3.2.1 built from [https://github.com/protocolbuffers/protobuf](github) worked for this example.
 
 Set up your compiler and linker environment to use MIGraphX headers at compilation and to link against MIGraphX libraries. If MIGraphX is installed at $(MIGRAPHX), the following Makefile definitions can be used with g++:
-
-> CXXFLAGS=-std=c++14
-
-> MIGRAPHX_INCLUDES= -I $(MIGRAPHX)/src/include -I $(MIGRAPHX)/src/targets/gpu/include
-
-> MIGRAPHX_LIBS = -L $(MIGRAPH)/build/src -lmigraph -L $(MIGRAPHX)/build/src/onnx -lmigraph_onnx -L $(MIGRAPHX)/build/src/targets/gpu -lmigraph_gpu
-
+`
+CXXFLAGS=-std=c++14
+MIGRAPHX_INCLUDES= -I $(MIGRAPHX)/src/include -I $(MIGRAPHX)/src/targets/gpu/include
+MIGRAPHX_LIBS = -L $(MIGRAPH)/build/src -lmigraph -L $(MIGRAPHX)/build/src/onnx -lmigraph_onnx -L $(MIGRAPHX)/build/src/targets/gpu -lmigraph_gpu
+`
 Add MIGraphX header definitions to the program source. For this example, the following are used:
-> #include <migraph/onnx.hpp>
-
-> #include <migraph/gpu/hip.hpp>
-
-> #include <migraph/gpu/target.hpp>
+`
+#include <migraph/onnx.hpp>
+#include <migraph/gpu/hip.hpp>
+#include <migraph/gpu/target.hpp>
+`
 
 ## Importing ONNX into MIGraph
+
+MIGraphX works with a variety of ONNX files. For this example, we will use a [trained model as generated from pytorch 0.4.0](https://pytorch.org/docs/stable/torchvision/models.html).  As described on [this page](https://pytorch.org/get-started/previous-versions/), pytorch can be installed with
+> conda install pytorch=0.4.0 -c pytorch
+
+Once we have pytorch installed, the following python code creates our ONNX file:
+`
+import torch
+import torchvision.models as models
+batch_size = 1
+resnet50 = models.resnet50(pretrained=True)
+resnet50.eval()
+torch.onnx.export(resnet50, torch.randn(batch_size,3,224,224), "resnet50.onnx")
+`
 
 ## Compiling the model
 
