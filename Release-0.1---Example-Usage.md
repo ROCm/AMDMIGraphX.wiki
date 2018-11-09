@@ -53,12 +53,15 @@ Once we have pytorch installed, the following python code creates our ONNX file:
 
 > torch.onnx.export(resnet50, torch.randn(batch_size,3,224,224), "resnet50.onnx")
 
-The result of the preceding steps is an ONNX file, resnet50.onnx that can be loaded into our application.  The code to do this is simply a call to the migraphx::parse_onnx routine.  This returns a migraphx::program object (reminder, these calls may change once a more formal API is defined):
+The result of the preceding steps is an ONNX file, resnet50.onnx that can be loaded into our C++ application.  The code to do this is simply a call to the migraphx::parse_onnx routine.  This returns a migraphx::program object (reminder, these calls may change once a more formal API is defined):
 
-> using migraphx
+> using migraphx;
 
-> program prog = parse_onnx("resnet50.onnx")
+> program prog = parse_onnx("resnet50.onnx");
 
 ## Compiling the model
+Once our application has parsed the ONNX file, the next step is to optimize the graph. Release 0.1 includes basic optimizations including fusing adjacent operators, graph transformations and optimizing memory usage.  The compilation step also "lowers" the graph to a GPU target representation. The lowering includes allocating space and copying literal weights on the GPU.  All these steps happen with a single call.
+
+> prog.compile(migraph::gpu::target{});
 
 ## Inference
