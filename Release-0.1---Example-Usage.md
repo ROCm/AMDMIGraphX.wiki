@@ -37,25 +37,27 @@ Add MIGraphX header definitions to the program source. For this example, the fol
 
 MIGraphX works with a variety of ONNX files. For this example, we will use a [trained model as generated from pytorch 0.4.0](https://pytorch.org/docs/stable/torchvision/models.html).  As described on [this page](https://pytorch.org/get-started/previous-versions/), pytorch can be installed with
 
-`
-conda install pytorch=0.4.0 -c pytorch
-`
+> conda install pytorch=0.4.0 -c pytorch
 
 Once we have pytorch installed, the following python code creates our ONNX file:
 
-`
-import torch
+> import torch
 
-import torchvision.models as models
+> import torchvision.models as models
 
-batch_size = 1
+> batch_size = 1
 
-resnet50 = models.resnet50(pretrained=True)
+> resnet50 = models.resnet50(pretrained=True)
 
-resnet50.eval()
+> resnet50.eval()
 
-torch.onnx.export(resnet50, torch.randn(batch_size,3,224,224), "resnet50.onnx")
-`
+> torch.onnx.export(resnet50, torch.randn(batch_size,3,224,224), "resnet50.onnx")
+
+The result of the preceding steps is an ONNX file, resnet50.onnx that can be loaded into our application.  The code to do this is simply a call to the migraphx::parse_onnx routine.  This returns a migraphx::program object (reminder, these calls may change once a more formal API is defined):
+
+> using migraphx
+
+> program prog = parse_onnx("resnet50.onnx")
 
 ## Compiling the model
 
