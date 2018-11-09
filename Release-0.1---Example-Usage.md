@@ -19,22 +19,19 @@ Either install a pre-built version 0.1 of MIGraphX (where?) or follow instructio
 
 Set up your compiler and linker environment to use MIGraphX headers at compilation and to link against MIGraphX libraries. If MIGraphX is installed at $(MIGRAPHX), the following Makefile definitions can be used with g++:
 
-`
-CXXFLAGS=-std=c++14
+> CXXFLAGS=-std=c++14
 
-MIGRAPHX_INCLUDES= -I $(MIGRAPHX)/src/include -I $(MIGRAPHX)/src/targets/gpu/include
+> MIGRAPHX_INCLUDES= -I $(MIGRAPHX)/src/include -I $(MIGRAPHX)/src/targets/gpu/include
 
-MIGRAPHX_LIBS = -L $(MIGRAPH)/build/src -lmigraph -L $(MIGRAPHX)/build/src/onnx -lmigraph_onnx -L $(MIGRAPHX)/build/src/targets/gpu -lmigraph_gpu
-`
+> MIGRAPHX_LIBS = -L $(MIGRAPH)/build/src -lmigraph -L $(MIGRAPHX)/build/src/onnx -lmigraph_onnx -L $(MIGRAPHX)/build/src/targets/gpu -lmigraph_gpu
+
 Add MIGraphX header definitions to the program source. For this example, the following are used:
 
-`
-#include <migraph/onnx.hpp>
+> #include <migraph/onnx.hpp>
 
-#include <migraph/gpu/hip.hpp>
+> #include <migraph/gpu/hip.hpp>
 
-#include <migraph/gpu/target.hpp>
-`
+> #include <migraph/gpu/target.hpp>
 
 ## Importing ONNX into MIGraph
 
