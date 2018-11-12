@@ -12,8 +12,9 @@ Release 0.1, the first release of MIGraphX is a technology demonstration that ha
 First, install the AMD ROCm platform. Details are [here](https://rocm.github.io/ROCmInstall.html).
 
 Next, install other ROCm related libraries including MIOpenX version 1.6 or greater:
-> sudo apt install rocm-libs miopen-hip
-
+```
+sudo apt install rocm-libs miopen-hip
+```
 Either install a pre-built version 0.1 of MIGraphX (where?) or follow ([instructions to build MIGraphX](https://github.com/ROCmSoftwarePlatform/MIGraph).  As part of this installation/build several dependencies will need to satisfied:
 * MIGraphX uses the Google Protobuf library.  The default version of this library provided with distributions such as Ubuntu (libprotobuf-dev) is not configured with large enough buffers for MIGraphX.  One way around this is to build libprotobuf from source.  Version v3.2.1 built from [https://github.com/protocolbuffers/protobuf](https://github.com/protocolbuffers/protobuf) worked for this example.
 
