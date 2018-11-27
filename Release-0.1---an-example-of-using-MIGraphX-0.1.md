@@ -87,4 +87,61 @@ argument result = gpu::from_gpu(resarg);
 The final thing to note is how memory on the GPU is deallocated.  MIGraphX uses the C++ std::unique_ptr mechanism for garbage-collected memory, including for pointers to GPU memory that are stored in our parameter_map object (m).  When the parameter_map object is deleted, the destructor can also deallocate GPU memory if the pointers to GPU memory it contains have no other references.
 
 # Summary
-The description above describes the end-to-end process of using MIGraphX to import an ONNX model, compile the model and execute the model with input data.  This example is also available (where should I put this) as a C++ program and Makefile. The example program has a few additional pieces, namely code that reads in an input image and converts it to our NCHW format.
+The description above describes the end-to-end process of using MIGraphX to import an ONNX model, compile the model and execute the model with input data.  This example is also shown below as a complete C++ file and Makefile.
+...
+// Example program for using MIGraphX release 0.1
+//
+#include <iostream>
+#include <migraphx/onnx.hpp>
+#include <migraphx/gpu/hip.hpp>
+#include <migraphx/gpu/target.hpp>
+#include <migraphx/generate.hpp>
+
+using namespace migraphx;
+
+int main(void){
+  unsigned batch_size = 1;
+  program prog;
+  
+  // loading an ONNX file
+  try {
+    prog = parse_onnx("resnet50.onnx");
+  } catch(...){
+    std::cerr << "Unable to open ONNX file: resnet50.onnx" << std::endl;
+    return 0;
+  }
+
+  // compiling the graph
+  prog.compile(gpu::target{});
+
+  // allocating space for parameters other than the input (0)
+  program::parameter_map m;
+
+  // allocate space for scratch and output parameters
+  m["scratch"] = gpu::allocate_gpu(prog.get_parameter_shape("scratch"));
+  m["output"] = gpu::allocate_gpu(prog.get_parameter_shape("output"));
+
+  // create a dummy input parameter named image.
+  // In an actual program, this would be copied in from elsewhere...
+  auto s = shape{shape::float_type,{batch_size,3,224,224}};
+  auto image = generate_argument(prog.get_parameter_shape("0"));
+  
+  m["0"] = gpu::to_gpu(argument{s,image.data()});
+
+  // evaluating the graph
+  auto resarg = prog.eval(m);
+
+  // fetching the result
+  argument result = gpu::from_gpu(resarg);
+}
+...
+The Makefile for this file is as follows
+...
+CXXFLAGS=-g -std=c++14
+MIGRAPHX_INCLUDES= -I /opt/rocm/include -I /opt/rocm/targets/gpu/include
+MIGRAPHX_LIBS = -L /opt/rocm/lib -lmigraphx -lmigraphx_onnx -lmigraphx_gpu
+CXX=/opt/rocm/hcc/bin/hcc
+
+example:	example.cxx
+	$(CXX) -o example $(CXXFLAGS) $(MIGRAPHX_INCLUDES) example.cxx $(MIGRAPHX_LIBS)
+...
