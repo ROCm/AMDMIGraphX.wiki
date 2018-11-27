@@ -21,14 +21,15 @@ Either install a pre-built version 0.1 of MIGraphX (where?) or follow ([instruct
 Set up your compiler and linker environment to use MIGraphX headers at compilation and to link against MIGraphX libraries. If MIGraphX is installed at $(MIGRAPHX), the following Makefile definitions can be used with g++:
 ```
 CXXFLAGS=-std=c++14
-MIGRAPHX_INCLUDES= -I $(MIGRAPHX)/src/include -I $(MIGRAPHX)/src/targets/gpu/include
-MIGRAPHX_LIBS = -L $(MIGRAPHX)/build/src -lmigraphx -L $(MIGRAPHX)/build/src/onnx -lmigraphx_onnx -L $(MIGRAPHX)/build/src/targets/gpu -lmigraphx_gpu
+MIGRAPHX_INCLUDES= -I /opt/rocm/include -I /opt/rocm/targets/gpu/include
+MIGRAPHX_LIBS = -L /opt/rocm/lib -lmigraphx -lmigraphx_onnx -lmigraphx_gpu
 ```
 Add MIGraphX header definitions to the program source. For this example, the following are used:
 ```
 #include <migraphx/onnx.hpp>
 #include <migraphx/gpu/hip.hpp>
 #include <migraphx/gpu/target.hpp>
+#include <migraphx/generate.hpp>
 ```
 ## Importing ONNX into MIGraphX
 
@@ -50,33 +51,30 @@ torch.onnx.export(resnet50, torch.randn(batch_size,3,224,224), "resnet50.onnx")
 ```
 The result of the preceding steps is an ONNX file, resnet50.onnx that can be loaded into our C++ application.  The code to do this is simply a call to the migraphx::parse_onnx routine.  This returns a migraphx::program object (reminder, these calls may change once a more formal API is defined):
 ```
-using migraphx;
+using namespace migraphx;
 
 program prog = parse_onnx("resnet50.onnx");
 ```
 ## Compiling the model
 Once our application has parsed the ONNX file, the next step is to optimize the graph. Release 0.1 includes basic optimizations including fusing adjacent operators, graph transformations and optimizing memory usage.  The compilation step also "lowers" the graph to a GPU target representation. The lowering includes allocating space and copying literal weights on the GPU.  All these steps happen with a single call:
 ```
-prog.compile(migraphx::gpu::target{});
+prog.compile(gpu::target{});
 ```
 ## Inference
 After compilation, the model is ready to be executed on the GPU.  The remaining steps are (1) allocating space for input parameters, output parameters, scratch space (2) copying the input parameters to the GPU (3) executing the model and (4) copying back the results.  Steps 2-4 will happen once for each batch of input that is processed.
 
 In our example, space can be allocated with the following code:
 ```
-migraphx::program::parameter_map m;
-
-auto s = migraphx::shape{migraphx::shape::float_type,{(unsigned) batch_size,3,224,224}};
-
-for (auto&& x: prog.get_parameter_shapes())
-   if (x.first != "0")
-      m[x.first] = migraphx::gpu::allocate_gpu(x.second);
+program::parameter_map m;
+m["scratch"] = gpu::allocate_gpu(prog.get_parameter_shape("scratch"));
+m["output"] = gpu::allocate_gpu(prog.get_parameter_shape("output"));
 ```
 In addition to allocating space, the results are saved in a "parameter_map" object that maintains correspondence between the user-provided names from the ONNX file, e.g. "0", "output", "scratch" and the GPU memory locations.  The code above has one additional enhancement as well.  We know that our pytorch model uses "0" to name the input parameter and that code following will allocate space for the input when it is copied to the GPU.  Hence, we add a check "x.first != "0" to avoid allocating this space twice.
 
 At this point, our application is now ready to receive batch input for the resnet50 model in NCHW format for Imagenet data.  If we assume that input is in an object named "image" and that an "image.data()" method will retrieve the underlying data pointer, the step of copying the input data to the GPU is simple:
 ```
-m["0"] = migraphx::gpu::to_gpu(migraphx::argument{s,image.data()});
+auto s = shape{shape::float_type,{(unsigned) batch_size,3,224,224}};
+m["0"] = gpu::to_gpu(argument{s,image.data()});
 ```
 The next step is to evaluate the model on the GPU. This returns an argument pointer that can be used to retrieve the data.
 ```
@@ -84,7 +82,7 @@ auto resarg = prog.eval(m);
 ```
 the final step is to copy back the results from the GPU to our application:
 ```
-argument result = migraphx::gpu::from_gpu(resarg);
+argument result = gpu::from_gpu(resarg);
 ```
 The final thing to note is how memory on the GPU is deallocated.  MIGraphX uses the C++ std::unique_ptr mechanism for garbage-collected memory, including for pointers to GPU memory that are stored in our parameter_map object (m).  When the parameter_map object is deleted, the destructor can also deallocate GPU memory if the pointers to GPU memory it contains have no other references.
 
