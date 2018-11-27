@@ -88,7 +88,7 @@ The final thing to note is how memory on the GPU is deallocated.  MIGraphX uses 
 
 # Summary
 The description above describes the end-to-end process of using MIGraphX to import an ONNX model, compile the model and execute the model with input data.  This example is also shown below as a complete C++ file and Makefile.
-...
+```
 // Example program for using MIGraphX release 0.1
 //
 #include <iostream>
@@ -134,9 +134,9 @@ int main(void){
   // fetching the result
   argument result = gpu::from_gpu(resarg);
 }
-...
+```
 The Makefile for this file is as follows
-...
+```
 CXXFLAGS=-g -std=c++14
 MIGRAPHX_INCLUDES= -I /opt/rocm/include -I /opt/rocm/targets/gpu/include
 MIGRAPHX_LIBS = -L /opt/rocm/lib -lmigraphx -lmigraphx_onnx -lmigraphx_gpu
@@ -144,4 +144,4 @@ CXX=/opt/rocm/hcc/bin/hcc
 
 example:	example.cxx
 	$(CXX) -o example $(CXXFLAGS) $(MIGRAPHX_INCLUDES) example.cxx $(MIGRAPHX_LIBS)
-...
+```
