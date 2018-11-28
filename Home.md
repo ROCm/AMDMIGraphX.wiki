@@ -1,1 +1,1 @@
-Welcome to the RTGLib wiki!
+Welcome to the MIGraphX wiki!
