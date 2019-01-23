@@ -109,5 +109,6 @@ These changes include:
 <li>GPU0 is now only 61% busy.</li>
 <li>The gcnAsmConv1x1U routines still take the most time, but now account for only 39% of the total. In addition, the maximum time taken by one of those calls has gone down to 2969 us.</li>
 </ul>
+
 ## Summary
 This example highlights the importance tuning MIOpen can have on performance. It highlights tools such as HCC_PROFILE mode that can help in investigation and describes symptoms to look for in a mis-tuned application.
