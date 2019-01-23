@@ -97,7 +97,7 @@ hip_ptr allocate_gpu(std::size_t sz)
     void* result;
     auto status = hipMalloc(&result, sz);
     if(status != hipSuccess)
-        MIGRAPH_THROW("Gpu allocation failed");
+        MIGRAPHX_THROW("Gpu allocation failed");
     return hip_ptr{result};
 }
 ```
