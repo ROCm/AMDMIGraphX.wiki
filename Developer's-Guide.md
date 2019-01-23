@@ -11,7 +11,7 @@ All pull requests submitted will go through jenkins testing and review. To pass 
 3. The code is formatted with `clang-format-5.0`.
 4. All unit tests pass on both gcc and hcc when running `make check`.
 
-First, a pull request should be for one feature. Do not submit pull requests with multiple features in it. Consider splitting it multiple smaller pull requests.
+First, a pull request should be for one feature. Do not submit pull requests with multiple features in it. Consider splitting it into multiple smaller pull requests.
 
 Secondly, make sure you have proper tests to verify your pull request works as expected. Pull requests will not be accepted without the proper tests!
 
@@ -45,7 +45,7 @@ Style
 
 We use standard C++ naming scheme. So everything is named with `snake_case` except template parameters are `CamelCase` and macros use `UPPER_CASE`.
 
-All macros must be prefixed with `MIGRAPH_`. A macro should only be used unless absolutely necessary. We don't use a macro when it can be written as a function or variable.
+All macros must be prefixed with `MIGRAPHX_`. A macro should only be used unless absolutely necessary. We don't use a macro when it can be written as a function or variable.
 
 See also:
 
@@ -73,10 +73,10 @@ We don't manually manage resources or pointers as this can lead to memory leaks 
 
 For raw memory allocations, they can be allocated with either `std::make_unique` or `std::make_shared`. If an array of elements need to be allocated then a `std::vector` can be used.
 
-For non-memory resources such as `FILE*`, then the `MIGRAPH_MANAGE_PTR` macro can be used to create a `std::unique_ptr` which will call the correct function to free the resource. It takes the pointer, and the function that should be called to release the resource:
+For non-memory resources such as `FILE*`, then the `MIGRAPHX_MANAGE_PTR` macro can be used to create a `std::unique_ptr` which will call the correct function to free the resource. It takes the pointer, and the function that should be called to release the resource:
 
 ```cpp
-using file_ptr = MIGRAPH_MANAGE_PTR(FILE*, fclose);
+using file_ptr = MIGRAPHX_MANAGE_PTR(FILE*, fclose);
 ```
 
 It can be constructed by passing the newly created pointer to its constructor:
@@ -90,7 +90,7 @@ The raw pointer can be extracted from it using the `.get()` method.
 Now some APIs do not return the new pointer. Instead, a raw pointer needs to be created first. You can see an example of this when using `hipMalloc`:
 
 ```cpp
-using hip_ptr = MIGRAPH_MANAGE_PTR(void, hipFree);
+using hip_ptr = MIGRAPHX_MANAGE_PTR(void, hipFree);
 
 hip_ptr allocate_gpu(std::size_t sz)
 {
