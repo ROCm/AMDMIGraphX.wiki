@@ -8,13 +8,14 @@ MIGraphX 0.2 supports the following new features:
 This page provides examples of how to use these new features.
 
 ## Python API
-_work in progress; not yet complete_
-MIGraphX functionality can now be called from Python as well as C++.  This support is illustrated with an example below of a "webcam classifier". The classifier uses OpenCV Python modules to capture images from a webcam, reforms the image to NCHW format and then uses MIGraphX to evaluate these image using an Imagenet-based neural network.  The result is a stream of classifications of what is seen in the webcam. [TODO: add something about Python 2 vs. Python 3]
+MIGraphX functionality can now be called from Python as well as C++.  This support is illustrated with an example below of a "webcam classifier". The classifier uses OpenCV Python modules to capture images from a webcam, reforms the image to NCHW format and then uses MIGraphX to evaluate these image using an Imagenet-based neural network.  The result is a stream of classifications of what is seen in the webcam.
+
+The first release of Python API is for python 2.7.
 
 ### Prerequisites
 Prior to running this example, one needs to have set up PYTHONPATH to point to MIGraphX 
 
-The PYTHONPATH variable needs to be modified to include location of the MIGraphX python interface library. For example [TODO: update this to reflect how/where this is delivered by MIGraphX]
+The PYTHONPATH variable needs to be modified to include location of the MIGraphX python interface library. For example
 ```
 export PYTHONPATH=/opt/rocm/migraphx/py:$PYTHONPATH
 ```
