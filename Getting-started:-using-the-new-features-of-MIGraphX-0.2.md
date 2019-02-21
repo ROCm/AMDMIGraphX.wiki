@@ -155,5 +155,16 @@ The list of ONNX operators supported by MIGraphX is listed below.  Those in **bo
 
 As a result of adding these operators, a much larger set of models has been shown to work with MIGraphX.  Two examples of model collections tried with MIGraphX are the <a href="https://pytorch.org/docs/stable/torchvision/models.html">Torchvision PyTorch models</a> and <a href="https://github.com/Cadene/pretrained-models.pytorch">collection of pretrained PyTorch models</a>.
 
+### Example of generating ONNX file from pretrained model
+The following code example shows how PyTorch 0.4.0 can be used to generate an ONNX file for use with MIGraphX
+```
+import torch
+import torchvision.models as models
+batchsize = 64
+resnet50 = models.resnet50(pretrained=True)
+resnet50.eval()
+torch.onnx.export(resnet50,torch.randn(batchsize,3,224,224),'resnet50.onnx')
+```
+
 ## RNN Operator support
 _insert example with basic RNN operator_
