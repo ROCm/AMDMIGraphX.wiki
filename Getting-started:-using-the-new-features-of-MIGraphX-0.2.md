@@ -1,7 +1,7 @@
 ## New Features in MIGraphX 0.2
 MIGraphX 0.2 supports the following new features:
 * New Python API
-* Additional ONNX features and fixes that now enable a large set of Imagenet models
+* Support for additional ONNX operators and fixes that now enable a large set of Imagenet models
 * Support for RNN Operators
 * Support for multi-stream Execution
 
@@ -100,8 +100,60 @@ cv2.destroyAllWindows()
 ```
 Overall, this program provides an end-to-end example using the MIGRaphX Python API including parsing ONNX files, compiling models, loading parameters to memory and running programs.
 
-## Imagenet Model support
-_insert example here that references Cadene and shows how to use different models in the classifier_
+## Additional Operator Support for new Models
+The list of ONNX operators supported by MIGraphX is listed below.  Those in **bold** are new in release 0.2:
+- **Abs**
+- **Acos**
+- Add
+- **Asin**
+- **Atan**
+- AveragePool
+- BatchNormalization
+- Concat
+- Constant
+- Conv
+- **Cos**
+- **Cosh**
+- Div
+- Dropout
+- **Elu**
+- **Exp**
+- Flatten
+- **GRU**
+- **Gather**
+- Gemm
+- GlobalAveragePool
+- GlobalMaxPool
+- **Identity**
+- **LRN**
+- LeakyRelu
+- **Log**
+- MatMul
+- **Max**
+- MaxPool
+- **Min**
+- Mul
+- **Pad**
+- **RNN**
+- Relu
+- Reshape
+- **Shape**
+- **Sigmoid**
+- **Sin**
+- **Sinh**
+- Slice
+- Softmax
+- Squeeze
+- Sub
+- Sum
+- **Tan**
+- **Tanh**
+- Transpose
+- Unsqueeze
+- **ConstantFill**
+- ImageScalar
+
+As a result of adding these operators, a much larger set of models has been shown to work with MIGraphX.  Two examples of model collections tried with MIGraphX are the <a href="https://pytorch.org/docs/stable/torchvision/models.html">Torchvision PyTorch models</a> and <a href="https://github.com/Cadene/pretrained-models.pytorch">collection of pretrained PyTorch models</a>.
 
 ## RNN Operator support
 _insert example with basic RNN operator_
