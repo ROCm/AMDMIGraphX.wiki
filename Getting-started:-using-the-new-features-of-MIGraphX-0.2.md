@@ -190,6 +190,7 @@ The list of ONNX operators supported by MIGraphX is listed below.  Those in **bo
 - **LRN**
 - LeakyRelu
 - **Log**
+- **LogSoftmax**
 - MatMul
 - **Max**
 - MaxPool
