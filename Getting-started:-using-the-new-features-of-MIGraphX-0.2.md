@@ -465,22 +465,22 @@ data file and generates the input file eng-fra_procd.txt of the MIGraphX example
 
 To build the program, we need to set the following three lines in the CMakeLists.txt as:
 ```
-	set (MIGRAPHX_FOLDER /home/scxiao/Workplace/projects/AMDMIGraphX)
-	set (MIGRAPHX_BUILD  /home/scxiao/Workplace/projects/AMDMIGraphX/build)
-	set (MIGRAPHX_DEPS   /home/scxiao/Workplace/projects/AMDMIGraphX/deps_py/lib)
+set (MIGRAPHX_FOLDER /home/scxiao/Workplace/projects/AMDMIGraphX)
+set (MIGRAPHX_BUILD  /home/scxiao/Workplace/projects/AMDMIGraphX/build)
+set (MIGRAPHX_DEPS   /home/scxiao/Workplace/projects/AMDMIGraphX/deps_py/lib)
 ```
 
 You need to change the folder to whatever location in your compute. Then we can build the example as:
 ```
-	cd ${XXX}/seq2seq
-        mkdir build
-        cd build
-        cmake ..
-        make
+cd ${XXX}/seq2seq
+mkdir build
+cd build
+cmake ..
+make
 ```
   If building correctly, we will get the binary seq2seq_trans, and we can run the example as:
 ```
-   ./seq2seq_trans ../model/s2s_encoder.onnx ../model/s2s_decoder.onnx fra eng cpu    
+./seq2seq_trans ../model/s2s_encoder.onnx ../model/s2s_decoder.onnx fra eng cpu    
 ```
 or you can change the last argument to gpu to run on GPU, which is going to be much faster compared to CPU.
 
