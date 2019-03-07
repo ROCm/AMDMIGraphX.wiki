@@ -295,10 +295,10 @@ model, then do a split for the model output):
 +            decoder_output = torch.squeeze(decoder_output, 0)
 +            decoder_hidden = ouuput.narrow(2, output_lang.n_words, hidden_size)
 ```
-Another note is the pytorch example does some pre-processing for the input <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/fra-eng.zip"data file</a> to remove 
+Another note is the pytorch example does some pre-processing for the input <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/fra-eng.zip">data file</a> to remove 
 unnecessary information and remove sentences that are too long. To simplify our implementation, 
 we dumped processed data from the pytorch example into a data file and use it as 
-input to our MIGraphX example. We provided a python program (pre_processing.py, stored in the data folder in the <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/seq2seq.tar">seq2seq.tar</a> file) for the pre-processing, so users can just download the original <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/fra-eng.zip"data file</a> and generate the data 
+input to our MIGraphX example. We provided a python program (pre_processing.py, stored in the data folder in the <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/seq2seq.tar">seq2seq.tar</a> file) for the pre-processing, so users can just download the original <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/fra-eng.zip">data file</a> and generate the data 
 used by our MIGraphX example.
 
 With the above code changes, we can export the onnx files of the encoder and decoder models by 
