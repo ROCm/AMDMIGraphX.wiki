@@ -267,16 +267,16 @@ def evaluateRandomly(encoder, decoder, n = 10):
         print('<', output_sentence)
         print('')
 ```
-Our MIGraphX example is to implement inference functionality based on the exported encoder and
+Our MIGraphX example is to implement the inference functionality based on the exported encoder and
 decoder models. For now, we implement the inference in C++ (a python version will be provided 
-later). Specifically, we export the trained model to ONNX files, then import the models to 
-MIGraphx, and wrap up the inputs and generate output in the MIGraphX way.
+later). Specifically, we export the trained models to ONNX files, then import the models to 
+MIGraphX, and wrap up the inputs and generate output in the MIGraphX way.
 
-One note is the decoder models have multiple outputs that MIGraphX does not support fow now, so we changed the pytorch decoder model to generate only one useful output 
-(by concatenating multiple putputs into one, then split them after we retrieved the
+One note is the decoder model has multiple outputs that MIGraphX does not support for now, so we changed the pytorch decoder model to generate only one useful output 
+(by concatenating multiple outputs into one, then split them after we retrieved the
 output). Specifically, we concatenate the hidden state output of the GRU operator 
-and the output of the logsoftmax operator. After we retrieve the single output,
-we split them into two according to their size. The code changes in the class AttnDecoderRNN(nn.Module) 
+and the output of the LogSoftmax operator. After we get the single output,
+we split it into two according to their size. The code changes in the class AttnDecoderRNN(nn.Module) 
 are as follows (the decoder still has two outputs, but the first one is enough for us):
 ```
 -        output = F.log_softmax(self.out(output[0]), dim=1)
@@ -287,7 +287,7 @@ are as follows (the decoder still has two outputs, but the first one is enough f
 ```
 
 Then in the train() function and the evaluate() function, the changes are (concatenation in the 
-model, then do a split for the model output)
+model, then do a split for the model output):
 ```
 -            decode_output, decoder_hidden, decoder_attention = decoder(decoder_input, decoder_hidden, encoder_outputs)
 +            output, decoder_attention = decoder(decoder_input, decoder_hidden, encoder_outputs)
