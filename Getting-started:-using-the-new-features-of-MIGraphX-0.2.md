@@ -243,7 +243,7 @@ a encoder and decoder, with each of them being a RNN model. In both the encoder 
 the GRU operator is used. The example works as follows: it reads a French sentence, encoded into
 a sequence of indices based on a dictionary (in the class Lang) created from the French. Then the 
 index sequence is used as an input to the encoder, whose output is used as the input to the decoder. 
-Then the decoder generates a sequence of indices. By looking up a English dictionary, it outputs 
+Next, the decoder generates a sequence of indices. By looking up a English dictionary, it outputs 
 the English sentence.
 
 In the pytorch example, it first performs the training with the train() function. The encoder and 
