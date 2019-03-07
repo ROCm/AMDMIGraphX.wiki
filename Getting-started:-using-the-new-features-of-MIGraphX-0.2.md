@@ -469,7 +469,7 @@ set (MIGRAPHX_BUILD  /home/scxiao/Workplace/projects/AMDMIGraphX/build)
 set (MIGRAPHX_DEPS   /home/scxiao/Workplace/projects/AMDMIGraphX/deps_py/lib)
 ```
 
-You need to change the three folders to whatever location in your compute. Then we can build the example as:
+You need to change the three folders to whatever location in your computer. Then we can build the example as:
 ```
 cd ${XXX}/seq2seq
 mkdir build
