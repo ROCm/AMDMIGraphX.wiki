@@ -462,14 +462,14 @@ data file and generates the input file eng-fra_procd.txt of the MIGraphX example
 ```
 python pre_processing.py
 ```
-To build the program, we need to set the following three lines in the CMakeLists.txt as:
+To build the program, we need to set the following three lines in the CMakeLists.txt. For example, my settings are:
 ```
 set (MIGRAPHX_FOLDER /home/scxiao/Workplace/projects/AMDMIGraphX)
 set (MIGRAPHX_BUILD  /home/scxiao/Workplace/projects/AMDMIGraphX/build)
 set (MIGRAPHX_DEPS   /home/scxiao/Workplace/projects/AMDMIGraphX/deps_py/lib)
 ```
 
-You need to change the folder to whatever location in your compute. Then we can build the example as:
+You need to change the three folders to whatever location in your compute. Then we can build the example as:
 ```
 cd ${XXX}/seq2seq
 mkdir build
