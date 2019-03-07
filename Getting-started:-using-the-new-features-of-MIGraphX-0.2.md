@@ -347,8 +347,8 @@ Then this class encodes each sentence word by word by calling the function CLang
         }
 
         all_sentences.push_back(std::make_pair(input_sent, output_sent));
-        **input_lang.add_sentence(input_sent);**
-        **output_lang.add_sentence(output_sent);**
+        input_lang.add_sentence(input_sent);
+        output_lang.add_sentence(output_sent);
     }
 ```
 3) The example load the encoder and decoder models by calling the function load_onnx_file(file_name), which
