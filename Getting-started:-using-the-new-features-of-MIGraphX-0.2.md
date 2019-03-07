@@ -481,6 +481,6 @@ make
 ```
 ./seq2seq_trans ../model/s2s_encoder.onnx ../model/s2s_decoder.onnx fra eng cpu    
 ```
-or you can change the last argument to gpu to run on GPU, which is going to be much faster compared to CPU.
+or you can change the last argument to gpu to run on GPU, which is much faster compared to CPU.
 
 The changed pytorch file is also attached as <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/seq2seq.py">seq2seq.py</a> that can do the training and export the encoder and decoder onnx files.
