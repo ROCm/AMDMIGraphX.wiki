@@ -455,7 +455,7 @@ For its output, it is the concatenation of the output hidden state and the outpu
 to indicate which word it is (by selecting the index with the max logsoftmax value). Finally, all words are 
 concatenated to form the output English sentence.
 
-The whole MIGraphX program is attached here as <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/seq2seq.tar">file</a>. It contains the encoder and decoder onnx
+The whole MIGraphX program is attached here as <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/seq2seq.tar">seq2seq.tar</a>. It contains the encoder and decoder onnx
 files in the folder seq2seq/model. You can download the original <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/fra-eng.zip">data file</a> and save it to the folder seq2seq/data.
 This folder also contains the python program (pre_processing.py) that does pre-processing to the original 
 data file and generates the input file eng-fra_procd.txt of the MIGraphX example:
