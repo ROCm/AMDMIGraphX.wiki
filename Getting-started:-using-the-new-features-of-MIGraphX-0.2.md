@@ -288,13 +288,13 @@ are as follows (the decoder still has two outputs, but the first one is enough f
 
 Then in the train() function and the evaluate() function, the changes are (concatenation in the 
 model, then do a split for the model output)
-
+```
 -            decode_output, decoder_hidden, decoder_attention = decoder(decoder_input, decoder_hidden, encoder_outputs)
 +            output, decoder_attention = decoder(decoder_input, decoder_hidden, encoder_outputs)
 +            decoder_output = output.narrow(2, 0, output_lang.n_words)
 +            decoder_output = torch.squeeze(decoder_output, 0)
 +            decoder_hidden = ouuput.narrow(2, output_lang.n_words, hidden_size)
-
+```
 Another note is the pytorch example does some pre-processing for the input data file to remove 
 unnecessary information and remove sentences that are too long. To simplify our implementation, 
 we dumped processed data from the pytorch example into a data file and use the dumped file as 
@@ -305,7 +305,7 @@ used by our MIGraphX example.
 With the above code changes, we can export the onnx file of the encoder and decoder models by 
 calling the function torch.onnx.export() as in the previous section. Specifically, we add 
 the following lines at the end of the pytorch example:
-
+```
 #export encoder onnx file
 input_tensor, target_tensor = tensorsFromPair(random.choice(pairs))
 encoder_hidden = encoder1.initHidden()
@@ -316,7 +316,7 @@ decoder_input = torch.tensor([[SOS_token]], device = device)
 decoder_hidden = encoder_hidden
 encoder_outputs = torch.randn(MAX_LENGTH, encoder1.hidden_size)
 torch.onnx.export(attn_decoder1, (decoder_input, decoder_hidden, encoder_outputs), "s2s_decoder.onnx", verbose=True)
-
+```
 After the training is done, we get the encoder onnx file s2s_encoder.onnxand the decoder onnx file s2s_decoder.onnx.
 
 We ported the evalute() function to the MIGraphX example as follows:
@@ -327,7 +327,7 @@ onnx files of the encoder (s2s_encoder.onnx) and the decoder (s2s_decoder.onnx) 
 class Lang in the pytorch example. With this class, the example first load the data file line by 
 line with each line containing a pair of sentences in English and in French with the same meaning. 
 Then this class encodes each sentence word by word by calling the function CLanguage::add_sentence().
-
+```
     while (std::getline(ifs, line, '\n'))
     {
         std::size_t pos = 0;
@@ -350,24 +350,22 @@ Then this class encodes each sentence word by word by calling the function CLang
         **input_lang.add_sentence(input_sent);**
         **output_lang.add_sentence(output_sent);**
     }
-
-
+```
 3) The example load the encoder and decoder models by calling the function load_onnx_file(file_name), which
 returns two MIGraphX programs for the encoder and decoder, respectively.
-
+```
     migraphx::program encoder = load_onnx_file(argv[1]); // argv[1] is s2s_encoder.onnx
     migraphx::program decoder = load_onnx_file(argv[2]); // argv[2] is s2s_decoder.onnx
-
+```
 4) After compiling the program on either CPU or GPU, we call the function evaluate_cpu/gpu()
 to do the translation. Using the evaluate_cpu() as a example, it performs:
    a. For the input sentence, it convert thes words to indices by calling the fuction
-
+```
     auto tmp = input_lang.get_sentence_indices(sent);
     std::vector<long> input_indices(tmp.begin(), tmp.end());
-
-   The vector input_indices is used as the input to the encoder, one element for each call
-   to the encoder as:
-
+```
+The vector input_indices is used as the input to the encoder, one element for each call to the encoder as:
+```
     // run the encoder
     for (std::size_t i = 0; i < input_len; ++i)
     {
@@ -396,14 +394,14 @@ to do the translation. Using the evaluate_cpu() as a example, it performs:
         
         encoder_outputs.insert(encoder_outputs.end(), encoder_hidden.begin(), encoder_hidden.end());
     }
+```
+The encoder output hidden_state is stored in the vector encoder_outputs one after another, and it is used as
+an input to the decoder. The output hidden_state is also used as the input for the next word to
+generate its output, which is what an RNN is (output is used as input for the next processing). 
 
-   The encoder output hidden_state is stored in the vector encoder_outputs one after another, and it is used as
-   an input to the decoder. The output hidden_state is also used as the input for the next word to
-   generate its output, which is what an RNN is (output is used as input for the next processing). 
-
-   b. For the decoder, it has three inputs, the first token "SOS_token" of a sentence, an initial
-   hidden state, and the encoder output encoder_outputs as: 
-
+b. For the decoder, it has three inputs, the first token "SOS_token" of a sentence, an initial
+hidden state, and the encoder output encoder_outputs as: 
+```
     std::vector<long> decoder_input{SOS_token};
     std::vector<float> decoder_hidden(encoder_hidden);
     std::vector<std::string> decoder_words{};
@@ -452,39 +450,38 @@ to do the translation. Using the evaluate_cpu() as a example, it performs:
             decoder_input.at(0) = static_cast<long>(max_index);
         }
     }
+```
+(Note that the decoder input encoder_outputs should contain the (max_sent_len * hidden_size) elements since 
+the decoder needs so many inputs. If the element number is less, append 0s at the end.)
 
-   (Note that the decoder input encoder_outputs should contain the (max_sent_len * hidden_size) elements since 
-   the decoder needs so many inputs. If the element number is less, append 0s at the end.)
+For its output, it is the concatenartion of the output hidden state and the output from the logsoftmax operator
+to indicate which word it is (by selecting the index with the max logsoftmax value). Finally, all words are 
+concatenated to form the output English sentence.
 
-   For its output, it is the concatenartion of the output hidden state and the output from the logsoftmax operator
-   to indicate which word it is (by selecting the index with the max logsoftmax value). Finally, all words are 
-   concatenated to form the output English sentence.
+The whole MIGraphX program is attached here as a .tar file. It contains the encoder and decoder onnx
+files in the folder seq2seq/model. You can download the data file here and save to the folder seq2seq/data.
+This folder also contains the python program (pre_processing.py) that does pre-processing to the original 
+data file and generates the input file eng-fra_procd.txt of the MIGraphX example.
 
-   The whole MIGraphX program is attached here as a .tar file. It contains the encoder and decoder onnx
-   files in the folder seq2seq/model. You can download the data file here and save to the folder seq2seq/data.
-   This folder also contains the python program (pre_processing.py) that does pre-processing to the original 
-   data file and generates the input file eng-fra_procd.txt of the MIGraphX example.
-
-   To build the program, we need to set the following three lines in the CMakeLists.txt as:
-
+To build the program, we need to set the following three lines in the CMakeLists.txt as:
+```
 	set (MIGRAPHX_FOLDER /home/scxiao/Workplace/projects/AMDMIGraphX)
 	set (MIGRAPHX_BUILD  /home/scxiao/Workplace/projects/AMDMIGraphX/build)
 	set (MIGRAPHX_DEPS   /home/scxiao/Workplace/projects/AMDMIGraphX/deps_py/lib)
+```
 
-   You need to change the folder to whatever location in your compute. Then we can build the example as:
-
+You need to change the folder to whatever location in your compute. Then we can build the example as:
+```
 	cd ${XXX}/seq2seq
         mkdir build
         cd build
         cmake ..
         make
-
+```
   If building correctly, we will get the binary seq2seq_trans, and we can run the example as:
-
+```
    ./seq2seq_trans ../model/s2s_encoder.onnx ../model/s2s_decoder.onnx fra eng cpu    
- 
-  or you can change the last argument to gpu to run on GPU, which is going to be much faster 
-  compared to CPU.
+```
+or you can change the last argument to gpu to run on GPU, which is going to be much faster compared to CPU.
 
-  The change pytorch file is also attached as seq2seq.py that can do the training and export
-  the encoder and decoder onnx files.
+The change pytorch file is also attached as seq2seq.py that can do the training and export the encoder and decoder onnx files.
