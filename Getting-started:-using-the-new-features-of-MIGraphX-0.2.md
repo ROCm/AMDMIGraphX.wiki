@@ -358,6 +358,7 @@ returns two MIGraphX programs for the encoder and decoder, respectively.
 ```
 4) After compiling the program on either CPU or GPU, we call the function evaluate_cpu/gpu()
 to do the inference, i.e. translation. Using the evaluate_cpu() as an example, it performs:
+
    a. For the input sentence, it convert its words to indices by calling the function
 ```
     auto input_indices = input_lang.get_sentence_indices(sent);
