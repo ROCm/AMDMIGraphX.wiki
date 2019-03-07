@@ -4,6 +4,7 @@ MIGraphX 0.2 supports the following new features:
 * Support for additional ONNX operators and fixes that now enable a large set of Imagenet models
 * Support for RNN Operators
 * Support for multi-stream Execution
+* [Experimental] Support for Tensorflow frozen protobuf files
 
 This page provides examples of how to use these new features.
 
@@ -484,3 +485,33 @@ make
 or you can change the last argument to gpu to run on GPU, which is much faster compared to CPU.
 
 The changed pytorch file is also attached as <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/seq2seq.py">seq2seq.py</a> that can do the training and export the encoder and decoder onnx files.
+
+## An Overview on Tensorflow Protobuf Support in 0.2 (Experimental)
+
+Beginning with 0.2, we support tensorflow protobuf files with the following constraints:
+
+1. The following operators are supported: 
+* Add
+* AvgPool
+* BiasAdd
+* ConcatV2
+* Const
+* Conv2D
+* FusedBatchNorm
+* Identity
+* MaxPool
+* Mean (used for GlobalAvgPool only)
+* Pad (zero values only)
+* Relu
+* Reshape
+* Softmax
+* Squeeze
+2. The data format is either entirely "NHWC" or "NCHW"
+
+To enable tensorflow protobuf support in the python API, use the following cmake command in your build directory:
+```
+CXX=/opt/rocm/bin/hcc cmake -DMIGRAPHX_ENABLE_TF=ON ..
+```
+This will link the tensorflow protobuf library instead of the onnx protobuf library. As noted in the documentation, insert `-DCMAKE_PREFIX_PATH=/some/dir` if dependencies are located elsewhere.
+
+In the future, we will provide a python example of running a pre-trained Resnet50 V2 model.
