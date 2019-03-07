@@ -236,9 +236,9 @@ Recursive Neural Network (RNN) is an important type of neural network. To suppor
 three operators (<a href="https://github.com/onnx/onnx/blob/master/docs/Operators.md#RNN">Vallina RNN</a>, <a href="https://github.com/onnx/onnx/blob/master/docs/Operators.md#GRU">GRU</a>, and <a href="https://github.com/onnx/onnx/blob/master/docs/Operators.md#LSTM">LSTM</a>). MIGraphX 0.2 added these operators.
 
 In this section, we use the <a href="https://pytorch.org/tutorials/intermediate/seq2seq_translation_tutorial.html">pytorch sequence to sequence (seq2seq) pytorch example</a> as a demo to show 
-how to use MIGraphX to do inference from th emodels exported from pytorch. 
+how to use MIGraphX to do inference from the models exported from <a href="https://pytorch.org/">pytorch</a>.
 
-The pytorch (seq2seq) example is to translate Frence to English sentence by sentence. It contains 
+The pytorch seq2seq example is to translate French to English sentence by sentence. It contains 
 a encoder and decoder, with each of them being a RNN model. In both the encoder and the decoder, 
 the GRU operator is used. The example works as follows: it reads a French sentence, encoded into
 a sequence of indices based on a dictionary (in the class Lang) created from the French. Then the 
