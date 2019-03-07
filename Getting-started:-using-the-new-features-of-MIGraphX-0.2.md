@@ -231,4 +231,257 @@ torch.onnx.export(resnet50,torch.randn(batchsize,3,224,224),'resnet50.onnx')
 ```
 
 ## RNN Operator support
-_insert example with basic RNN operator_
+
+Recursive Neural Network (RNN) is an important type of neural network. To support RNN, ONNX introduced 
+three operators (<a href="https://github.com/onnx/onnx/blob/master/docs/Operators.md#RNN">Vallina RNN</a>, <a href="https://github.com/onnx/onnx/blob/master/docs/Operators.md#GRU">GRU</a>, and <a href="https://github.com/onnx/onnx/blob/master/docs/Operators.md#LSTM">LSTM</a>). MIGraphX 0.2 added these operators.
+
+In this section, we use the <a href="https://pytorch.org/tutorials/intermediate/seq2seq_translation_tutorial.html">pytorch sequence to sequence (seq2seq) pytorch example</a> as a demo to show 
+how to use MIGraphX to do inference from the models exported from <a href="https://pytorch.org/">pytorch</a>.
+
+The pytorch seq2seq example is to translate French to English sentence by sentence. It contains 
+a encoder and decoder, with each of them being a RNN model. In both the encoder and the decoder, 
+the GRU operator is used. The example works as follows: it reads a French sentence, encoded into
+a sequence of indices based on a dictionary (in the class Lang) created from the French. Then the 
+index sequence is used as an input to the encoder, whose output is used as the input to the decoder. 
+Next, the decoder generates a sequence of indices. By looking up a English dictionary, it outputs 
+the English sentence.
+
+In the pytorch example, it first performs the training with the train() function. The encoder and 
+decoder models are trained by calling:
+```
+hidden_size = 256
+encoder1 = EncoderRNN(input_lang.n_words, hidden_size).to(device)
+attn_decoder1 = AttnDecoderRNN(hidden_size, output_lang.n_words, dropout_p = 0.1).to(device)
+trainIters(encoder1, attn_decoder1, 75000, print_every=5000)
+```
+
+For inference, it calls evalute() like:
+```
+def evaluateRandomly(encoder, decoder, n = 10):
+    for i in range(n):
+        pair = random.choice(pairs)
+        print('>', pair[0])
+        print('=', pair[1])
+        output_words, attentions = **evaluate**(encoder, decoder, pair[0])
+        output_sentence = ' '.join(output_words)
+        print('<', output_sentence)
+        print('')
+```
+Our MIGraphX example is to implement the inference functionality based on the exported encoder and
+decoder models. For now, we implement the inference in C++ (a python version will be provided 
+later). Specifically, we export the trained models to ONNX files, then import the models to 
+MIGraphX, and wrap up the inputs and generate output in the MIGraphX way.
+
+One note is the decoder model has multiple outputs that MIGraphX does not support for now, so we changed the pytorch decoder model to generate only one useful output 
+(by concatenating multiple outputs into one, then split them after we retrieved the
+output). Specifically, we concatenate the hidden state output of the GRU operator 
+and the output of the LogSoftmax operator. After we get the single output,
+we split it into two according to their size. The code changes in the class AttnDecoderRNN(nn.Module) 
+are as follows (the decoder still has two outputs, but the first one is enough for us):
+```
+-        output = F.log_softmax(self.out(output[0]), dim=1)
+-        return output, hidden, attn_weights
++        uns_output = torch.unsqueeze(output, 0)
++        output = torch.cat((uns_output, hidden), 2)
++        return output, attn_weights
+```
+
+Then in the train() function and the evaluate() function, the changes are (concatenation in the 
+model, then do a split for the model output):
+```
+-            decode_output, decoder_hidden, decoder_attention = decoder(decoder_input, decoder_hidden, encoder_outputs)
++            output, decoder_attention = decoder(decoder_input, decoder_hidden, encoder_outputs)
++            decoder_output = output.narrow(2, 0, output_lang.n_words)
++            decoder_output = torch.squeeze(decoder_output, 0)
++            decoder_hidden = ouuput.narrow(2, output_lang.n_words, hidden_size)
+```
+Another note is the pytorch example does some pre-processing for the input data file to remove 
+unnecessary information and remove sentences that are too long. To simplify our implementation, 
+we dumped processed data from the pytorch example into a data file and use the dumped file as 
+input to our MIGraphX example. We provided a python program (pre_processing.py) for the 
+pre-processing, so users can just download the original datafile and generate the data 
+used by our MIGraphX example.
+
+With the above code changes, we can export the onnx file of the encoder and decoder models by 
+calling the function torch.onnx.export() as in the previous section. Specifically, we add 
+the following lines at the end of the pytorch example:
+```
+#export encoder onnx file
+input_tensor, target_tensor = tensorsFromPair(random.choice(pairs))
+encoder_hidden = encoder1.initHidden()
+torch.onnx.export(encoder1, (input_tensor[0], encoder_hidden), "s2s_encoder.onnx", verbose=True)
+
+#export decoder onnx file
+decoder_input = torch.tensor([[SOS_token]], device = device)
+decoder_hidden = encoder_hidden
+encoder_outputs = torch.randn(MAX_LENGTH, encoder1.hidden_size)
+torch.onnx.export(attn_decoder1, (decoder_input, decoder_hidden, encoder_outputs), "s2s_decoder.onnx", verbose=True)
+```
+After the training is done, we get the encoder onnx file s2s_encoder.onnxand the decoder onnx file s2s_decoder.onnx.
+
+We ported the evalute() function to the MIGraphX example as follows:
+1) Inputs are the pre-processed data file with the name eng-fra_procd.txt in seq2seq/data,
+onnx files of the encoder (s2s_encoder.onnx) and the decoder (s2s_decoder.onnx) are in seq2seq/model. 
+
+2) In the example, we implemented a class CLanguage (language.cpp) following the algorithm in the 
+class Lang in the pytorch example. With this class, the example first load the data file line by 
+line with each line containing a pair of sentences in English and in French with the same meaning. 
+Then this class encodes each sentence word by word by calling the function CLanguage::add_sentence().
+```
+    while (std::getline(ifs, line, '\n'))
+    {
+        std::size_t pos = 0;
+        pos = line.find('\t', pos);
+        //std::cout << "line " << line_index++ << ": " << line << std::endl;
+        std::string input_sent{}, output_sent{};
+        if (pos != std::string::npos)
+        {
+            input_sent = line.substr(0, pos);
+            output_sent = line.substr(pos + 1);
+        }
+        else
+        {
+            std::cout << "File " << file_name << ", Line " << line_index;
+            std::cout << " does not contain two languages!" << std::endl;
+            return 1;
+        }
+
+        all_sentences.push_back(std::make_pair(input_sent, output_sent));
+        input_lang.add_sentence(input_sent);
+        output_lang.add_sentence(output_sent);
+    }
+```
+3) The example load the encoder and decoder models by calling the function load_onnx_file(file_name), which
+returns two MIGraphX programs for the encoder and decoder, respectively.
+```
+    migraphx::program encoder = load_onnx_file(argv[1]); // argv[1] is s2s_encoder.onnx
+    migraphx::program decoder = load_onnx_file(argv[2]); // argv[2] is s2s_decoder.onnx
+```
+4) After compiling the program on either CPU or GPU, we call the function evaluate_cpu/gpu()
+to do the translation. Using the evaluate_cpu() as a example, it performs:
+   a. For the input sentence, it convert thes words to indices by calling the fuction
+```
+    auto tmp = input_lang.get_sentence_indices(sent);
+    std::vector<long> input_indices(tmp.begin(), tmp.end());
+```
+The vector input_indices is used as the input to the encoder, one element for each call to the encoder as:
+```
+    // run the encoder
+    for (std::size_t i = 0; i < input_len; ++i)
+    {
+        //std::cout << "encoder, word_index = " << i << std::endl;
+        migraphx::program::parameter_map m;
+        for (auto&& x : encoder.get_parameter_shapes())
+        {
+            if (x.first == "input.1")
+            {   
+                m[x.first] = migraphx::argument(x.second, &input_indices.at(i));
+            }
+            else if (x.first == "hidden")
+            {   
+                m[x.first] = migraphx::argument(x.second, encoder_hidden.data());
+            }
+            else
+            {   
+                m[x.first] = migraphx::generate_argument(x.second, get_hash(x.first));
+            }
+        }
+
+        auto concat_hiddens = encoder.eval(m);
+        // from the encoder source code, seq_size is 1, so output is the
+        // same as the hidden states
+        concat_hiddens.visit([&](auto output) { encoder_hidden.assign(output.begin(), output.end()); });
+        
+        encoder_outputs.insert(encoder_outputs.end(), encoder_hidden.begin(), encoder_hidden.end());
+    }
+```
+The encoder output hidden_state is stored in the vector encoder_outputs one after another, and it is used as
+an input to the decoder. The output hidden_state is also used as the input for the next word to
+generate its output, which is what an RNN is (output is used as input for the next processing). 
+
+b. For the decoder, it has three inputs, the first token "SOS_token" of a sentence, an initial
+hidden state, and the encoder output encoder_outputs as: 
+```
+    std::vector<long> decoder_input{SOS_token};
+    std::vector<float> decoder_hidden(encoder_hidden);
+    std::vector<std::string> decoder_words{};
+
+    for (std::size_t i = 0; i < max_sent_len; ++i)
+    {
+        migraphx::program::parameter_map m;
+        for (auto&& x : decoder.get_parameter_shapes())
+        {
+            if (x.first == "input.1")
+            {
+                m[x.first] = migraphx::argument(x.second, decoder_input.data());
+            }
+            else if (x.first == "hidden")
+            {
+                m[x.first] = migraphx::argument(x.second, decoder_hidden.data());
+            }
+            else if (x.first == "2")
+            {
+                m[x.first] = migraphx::argument(x.second, encoder_outputs.data());
+            }
+            else
+            {
+                m[x.first] = migraphx::generate_argument(x.second, get_hash(x.first));
+            }
+        }
+
+        auto outputs_arg = decoder.eval(m);
+        std::vector<float> outputs;
+        outputs_arg.visit([&](auto output) { outputs.assign(output.begin(), output.end()); });
+
+        std::vector<float> decoder_output(outputs.begin(), outputs.begin() + output_lang.get_word_num());
+        decoder_hidden.clear();
+        decoder_hidden.assign(outputs.begin() + output_lang.get_word_num(), outputs.end());
+
+        // compute the words from the decoder output
+        std::size_t max_index = std::distance(decoder_output.begin(), std::max_element(decoder_output.begin(),
+                    decoder_output.end()));
+        if (max_index == static_cast<std::size_t>(EOS_token))
+        {
+            break;
+        }
+        else
+        {
+            decoder_words.push_back(output_lang.get_word(max_index));
+            decoder_input.at(0) = static_cast<long>(max_index);
+        }
+    }
+```
+(Note that the decoder input encoder_outputs should contain the (max_sent_len * hidden_size) elements since 
+the decoder needs so many inputs. If the element number is less, append 0s at the end.)
+
+For its output, it is the concatenartion of the output hidden state and the output from the logsoftmax operator
+to indicate which word it is (by selecting the index with the max logsoftmax value). Finally, all words are 
+concatenated to form the output English sentence.
+
+The whole MIGraphX program is attached here as a .tar file. It contains the encoder and decoder onnx
+files in the folder seq2seq/model. You can download the data file here and save to the folder seq2seq/data.
+This folder also contains the python program (pre_processing.py) that does pre-processing to the original 
+data file and generates the input file eng-fra_procd.txt of the MIGraphX example.
+
+To build the program, we need to set the following three lines in the CMakeLists.txt as:
+```
+set (MIGRAPHX_FOLDER /home/scxiao/Workplace/projects/AMDMIGraphX)
+set (MIGRAPHX_BUILD  /home/scxiao/Workplace/projects/AMDMIGraphX/build)
+set (MIGRAPHX_DEPS   /home/scxiao/Workplace/projects/AMDMIGraphX/deps_py/lib)
+```
+
+You need to change the folder to whatever location in your compute. Then we can build the example as:
+```
+cd ${XXX}/seq2seq
+mkdir build
+cd build
+cmake ..
+make
+```
+  If building correctly, we will get the binary seq2seq_trans, and we can run the example as:
+```
+./seq2seq_trans ../model/s2s_encoder.onnx ../model/s2s_decoder.onnx fra eng cpu    
+```
+or you can change the last argument to gpu to run on GPU, which is going to be much faster compared to CPU.
+
+The change pytorch file is also attached as seq2seq.py that can do the training and export the encoder and decoder onnx files.
