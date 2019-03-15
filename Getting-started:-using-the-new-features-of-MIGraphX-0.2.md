@@ -20,7 +20,7 @@ prompt% apt install python-opencv
 ```
 The PYTHONPATH variable should be set by the package installation scripts. However, if necessary it can be set using
 ```
-export PYTHONPATH=/opt/rocm/migraphx/py:$PYTHONPATH
+export PYTHONPATH=/opt/rocm/lib:$PYTHONPATH
 ```
 ### Python code example
 Our Python code example starts with setup code for the webcam.  In this particular example we capture a small image size (240x320) that we will later and crop to an Imagenet size (CHW, 3 Channels, 224 Height, 224 Width) and representing as float32 values instead of int8.
