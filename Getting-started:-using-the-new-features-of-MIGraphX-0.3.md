@@ -26,3 +26,6 @@ When called with one argument, the quantize function will change all operations 
 quantize(prog,{"add","sub"});
 ```
 Quantization from float32 to float16 canspeed up programs, both by using faster GPU operations and by reducing the amount of data that must be copied between layers.
+
+## Tensorflow Support
+MIGraphX now can read models frozen for inference from the Tensorflow framework.
