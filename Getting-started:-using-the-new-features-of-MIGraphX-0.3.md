@@ -28,7 +28,7 @@ quantize(prog,{"add","sub"});
 Quantization from float32 to float16 canspeed up programs, both by using faster GPU operations and by reducing the amount of data that must be copied between layers.
 
 ## Tensorflow Support
-# Freezing Tensorflow Graphs, an example
+### Freezing Tensorflow Graphs, an example
 MIGraphX now can read models frozen for inference from the Tensorflow framework.  Frozen tensorflow models are prepared with several steps to (a) remove training operators (b) freeze the graph including model weights into a *.pb file.  These steps are illustrated below with an example from the [Tensorflow Research Slim model library](https://github.com/tensorflow/models/tree/master/research/slim).  We have verified MIGraphX using image models from this library.
 
 The Slim model library includes a script named "export_inference_graph.py", that saves just the model definition to a file.  Our first step is to call this script
@@ -59,7 +59,7 @@ prompt% ${TENSORFLOWDIR}/bazel-bin/tensorflow/python/tools/freeze_graph \
 ```
 This script combines together the input checkpoint (which contains frozen weights), saved model and outputs a frozen tensorflow model "vgg16_i1.pb" that we can use with MIGraphX
 
-# Using frozen Tensorflow models
+### Using frozen Tensorflow models
 MIGraphX provides the following API that will load a frozen Tensorflow model for use in MIGraphX
 ```
 #include <migraphx/tf.hpp>
