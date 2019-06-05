@@ -32,31 +32,30 @@ MIGraphX now can read models frozen for inference from the Tensorflow framework.
 
 The Slim model library includes a script named "export_inference_graph.py", that saves just the model definition to a file.  Our first step is to call this script
 ```
-prompt% python3 ${TENSORFLOW_MODELS}/research/slim/export_inference_graph.py --model_name=vgg_16 --output_file=${VGGDIR}/vgg16_model.pb --labels_offset=1 --batch_size=1
+prompt% python3 ${TENSORFLOW_MODELS}/research/slim/export_inference_graph.py --model_name=inception_v4 --output_file=${INCEPTIONDIR}/inception_v4_model.pb --batch_size=1
 ```
 A few items to note about this particular invocation
 * The script has an option to save either a training-focused version of the model or an inference-focused version.  By default, it uses an inference graph. Certain operators, e.g. dropout are removed from the graph. MIGraphX does not support such operators. Hence, if you are saving your own graph, you may need to save a graph specifically focused on inference.
 * We pass along a parameter to freeze a particular batch size with the graph. MIGraphX does not currently support variable graph sizes.
-* The labels_offset argument is because our input checkpoint has been trained with 1001 output labels and the model has 1000.
 
 The next step is to freeze the graph itself. Freezing the graph will pull together the trained weights along with the saved model and save the combination as a frozen model.  To freeze the graph, one needs to identify the "output nodes" for the last computation.  We can find the names of output nodes with the following command
 ```
-prompt% ${TENSORFLOWDIR}/bazel-bin/tensorflow/tools/graph_transforms/summarize_graph --in_graph=${VGGDIR}/vgg16_model.pb
+prompt% ${TENSORFLOWDIR}/bazel-bin/tensorflow/tools/graph_transforms/summarize_graph --in_graph=${INCEPTIONDIR}/inception_v4_model.pb
 ```
 As an input argument, we pass along the model file we saved in the previous command.  This produces output that includes the following line
-```
-Found 1 possible outputs: (name=vgg_16/fc8/squeezed, op=Squeeze) 
+``` 
+Found 2 possible outputs: (name=InceptionV4/AuxLogits/Aux_logits/BiasAdd, op=BiasAdd) (name=InceptionV4/Logits/Predictions, op=Softmax)
 ```
 We take this information and pass it to the freeze_graph script as follows
 ```
 prompt% ${TENSORFLOWDIR}/bazel-bin/tensorflow/python/tools/freeze_graph \
-    --input_graph=${VGGDIR}/vgg16_model.pb \
+    --input_graph=${INCEPTIONDIR}/inception_v4_model.pb \
     --input_binary=true \
-    --input_checkpoint=${VGGDIR}/vgg_16.ckpt \
-    --output_node_names=vgg_16/fc8/squeezed \
-    --output_graph=${VGGDIR}/vgg16_i1.pb
+    --input_checkpoint=${INCEPTIONDIR}/inception_v4.ckpt \
+    --output_node_names=InceptionV4/Logits/Predictions \
+    --output_graph=${INCEPTIONDIR}/inception_v4_i1.pb
 ```
-This script combines together the input checkpoint (which contains frozen weights), saved model and outputs a frozen tensorflow model "vgg16_i1.pb" that we can use with MIGraphX
+This script combines together the input checkpoint (which contains frozen weights), saved model and outputs a frozen tensorflow model "inception_v4_i1.pb" that we can use with MIGraphX
 
 ### Using frozen Tensorflow models
 MIGraphX provides the following API that will load a frozen Tensorflow model for use in MIGraphX
