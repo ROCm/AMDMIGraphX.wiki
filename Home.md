@@ -1,7 +1,7 @@
 Welcome to the MIGraphX wiki!
 
 ## Pages for users of MIGraphX
-- <a href="https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Getting-started:-using-the-new-features-of-MIGraphX-0.3">Getting started: using the new features of MIGraphX 0.3</a>
+- <a href="https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Getting-started:-using-the-new-features-of-MIGraphX-0.3">Getting started: Using new features of MIGraphX 0.3</a>
 - <a href="https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Getting-started:-using-the-new-features-of-MIGraphX-0.2">Getting started: Using new features of MIGraphX 0.2</a>
 - <a href="https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Getting-started:--An-example-of-using-MIGraphX-0.1">Getting started: An example of using MIGraphX 0.1</a>
 
