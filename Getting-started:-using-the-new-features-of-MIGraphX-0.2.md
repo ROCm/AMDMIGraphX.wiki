@@ -263,14 +263,14 @@ def evaluateRandomly(encoder, decoder, n = 10):
         pair = random.choice(pairs)
         print('>', pair[0])
         print('=', pair[1])
-        output_words, attentions = **evaluate**(encoder, decoder, pair[0])
+        output_words, attentions = evaluate(encoder, decoder, pair[0])
         output_sentence = ' '.join(output_words)
         print('<', output_sentence)
         print('')
 ```
 Our MIGraphX example is to implement the inference functionality based on the exported encoder and
-decoder models. For now, we implement the inference in C++ (a python version will be provided 
-later). Specifically, we export the trained models to ONNX files, then import the models to 
+decoder models. We implemented the inference in both C++ and python using the following steps. 
+Specifically, we export the trained models to ONNX files, then import the models to 
 MIGraphX, and wrap up the inputs and generate output in the MIGraphX way.
 
 One note is the decoder model has multiple outputs that MIGraphX does not support for now, so we changed the pytorch decoder model to generate only one useful output 
@@ -296,10 +296,14 @@ model, then do a split for the model output):
 +            decoder_output = torch.squeeze(decoder_output, 0)
 +            decoder_hidden = ouuput.narrow(2, output_lang.n_words, hidden_size)
 ```
-Another note is the pytorch example does some pre-processing for the input <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/fra-eng.zip">data file</a> to remove 
+Another note is the pytorch example does some pre-processing for the input <a
+             href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/eng-fra.tar">data file</a> to remove 
 unnecessary information and remove sentences that are too long. To simplify our implementation, 
 we dumped processed data from the pytorch example into a data file and use it as 
-input to our MIGraphX example. We provided a python program (pre_processing.py, stored in the data folder in the <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/seq2seq.tar">seq2seq.tar</a> file) for the pre-processing, so users can just download the original <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/fra-eng.zip">data file</a> and generate the data 
+input to our MIGraphX example. We provided a python program (pre_processing.py, stored in the data folder in the <a
+        href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/seq2seq.tar">seq2seq.tar</a> file)
+             for the pre-processing, so users can just download the original <a
+             href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/eng-fra.tar">data file</a> and generate the data 
 used by our MIGraphX example.
 
 With the above code changes, we can export the onnx files of the encoder and decoder models by 
@@ -457,7 +461,8 @@ to indicate which word it is (by selecting the index with the max logsoftmax val
 concatenated to form the output English sentence.
 
 The whole MIGraphX program is attached here as <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/seq2seq.tar">seq2seq.tar</a>. It contains the encoder and decoder onnx
-files in the folder seq2seq/model. You can download the original <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/fra-eng.zip">data file</a> and save it to the folder seq2seq/data.
+files in the folder seq2seq/model. You can download the original <a
+href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/eng-fra.tar">data file</a> and save it to the folder seq2seq/data.
 This folder also contains the python program (pre_processing.py) that does pre-processing to the original 
 data file and generates the input file eng-fra_procd.txt of the MIGraphX example:
 ```
@@ -483,6 +488,14 @@ make
 ./seq2seq_trans ../model/s2s_encoder.onnx ../model/s2s_decoder.onnx fra eng cpu    
 ```
 or you can change the last argument to gpu to run on GPU, which is much faster compared to CPU.
+
+
+The python version implementation is located at ${XXX}/python/seq2seq_translation.py, and you can run it using the same
+command line arguments as the C++ version, i.e.
+```
+python seq2seq_translation.py ../model/s2s_encoder.onnx ../model/s2s_decoder.onnx fra eng cpu(gpu)
+```
+The python program generates the same results as the C++ program.
 
 The changed pytorch file is also attached as <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/seq2seq.py">seq2seq.py</a> that can do the training and export the encoder and decoder onnx files.
 
