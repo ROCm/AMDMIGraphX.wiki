@@ -23,3 +23,7 @@ Release 0.4 includes improvements so that MIGraphX can optimize the BERT NLP mod
 ### Cookbook: ONNX BERT model based on pytorch-transformers repository
 
 1. Create an ONNX file saved from pytorch-pretrained-transformers repository
+The first part here is to get sources of the pytorch repository
+```
+prompt% git clone https://github.com/huggingface/pytorch-transformers
+```
