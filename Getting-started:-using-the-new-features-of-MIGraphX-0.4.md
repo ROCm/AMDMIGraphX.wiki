@@ -27,3 +27,8 @@ The first part here is to get sources of the pytorch repository
 ```
 prompt% git clone https://github.com/huggingface/pytorch-transformers
 ```
+The next step is to modify the pytorch/transformers/examples/run_glue.py script to dump an ONNX file after the training step completes.  We do this by adding the following code
+```
+with torch.no_grad():
+   model.eval()
+ torch.onnx.export(model(batch[0],batch[1],batch[2]),'bert_'+args.task_name.lower()+str(args.eval_batch_size)+'.onnx',verbose=True)
