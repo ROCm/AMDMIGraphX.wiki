@@ -20,4 +20,6 @@ Release 0.4 includes improvements so that MIGraphX can optimize the BERT NLP mod
 * [Tensorflow: Google Research BERT](https://github.com/google-research/bert)
 * [Pytorch: huggingface, Pytorch-transformers, BERT](https://github.com/huggingface/pytorch-transformers)
 
-### Cookbook, ONNX BERT model based on pytorch-transformers repository
+### Cookbook: ONNX BERT model based on pytorch-transformers repository
+
+1. Create an ONNX file saved from pytorch-pretrained-transformers repository
