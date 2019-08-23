@@ -31,4 +31,6 @@ The next step is to modify the pytorch/transformers/examples/run_glue.py script 
 ```
 with torch.no_grad():
    model.eval()
+ 
+ 
  torch.onnx.export(model(batch[0],batch[1],batch[2]),'bert_'+args.task_name.lower()+str(args.eval_batch_size)+'.onnx',verbose=True)
