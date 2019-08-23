@@ -14,3 +14,8 @@ The APIs MIGraphX provides for quantization have been updated to the following:
 ```
 ...to be added...
 ```
+
+## BERT, natural language processing (NLP) model
+Release 0.4 includes improvements so that MIGraphX can optimize the BERT NLP model.  Cookbook examples are included for both ONNX and Tensorflow frozen graphs.  These examples are based on the following repositories:
+* [Tensorflow: Google Research BERT](https://github.com/google-research/bert)
+* [Pytorch: huggingface, Pytorch-transformers, BERT](https://github.com/huggingface/pytorch-transformers)
