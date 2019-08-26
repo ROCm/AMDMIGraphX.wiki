@@ -41,4 +41,28 @@ if args.output_mode == "classification":
 elif args.output_mode == "regression":
    preds = np.squeeze(preds)
 ```
-The torch.onnx.export call saves an ONNX file for the model, assuming three inputs.
+The torch.onnx.export call creates an ONNX model that expects the following three inputs of length sequence_mask:
+* input_ids - sequence of tokens
+* input_mask - 1 when means the corresponding input_id is valid, 0 means not valid
+* segment_ids - 0 means part of the first segment and 1 means part of the second segement
+
+2. Processing the GLUE benchmark files into format expected by the run_glue.py (and ONNX model) involves multiple steps as summarized by the following example for MRPC
+
+MRPC training data file starts with a set of tab-separated lines where following is the first data line.  The first field ("1") suggests the two sentences are paraphrases.  The fourth field (starting with "He said...") is the first sentence.  The fifth field (starting with "The foodservice...") is the second sentence.
+```
+1       1355540 1355592 He said the foodservice pie business doesn 't fit the company 's long-term growth strategy .    " The foodservice pie business does not fit our long-term growth strategy .
+```
+
+The first and second sentences are tokenized, looking up each token in the BERT token list.  This results in the following tokens for the first sentence
+```
+1124,1163,1103,11785,1200,14301,16288,1671,2144,112,189,4218,1103,1419,112,188,1263,118,1858,3213,5564,119
+```
+and the following tokens for the second sentence
+```
+107,1109,11785,1200,14301,16288,1671,1674,1136,4218,1412,1263,118,1858,3213,5564,119
+```
+
+This combination results in the following values to be assigned to the ONNX model inputs:
+* input_ids - is assigned a [CLS] token, tokens for the first sentence, a [SEP] token, tokens for the second sentence and a [SEP] token.
+* input_mask - is assigned '1' values corresponding to the number of tokens (42) in input_ids, followed by 0 values.
+* segment_ids - is assigned 24 0 values for the first sentence, followed by 18 '1' values for the second sentence.
