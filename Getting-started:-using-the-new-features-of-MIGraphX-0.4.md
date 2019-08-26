@@ -16,11 +16,50 @@ The APIs MIGraphX provides for quantization have been updated to the following:
 ```
 
 ## BERT, natural language processing (NLP) model
-Release 0.4 includes improvements so that MIGraphX can optimize the BERT NLP model.  Cookbook examples are included for both ONNX and Tensorflow frozen graphs.  These examples are based on the following repositories:
+Release 0.4 includes improvements so that MIGraphX can optimize the BERT NLP model.  Examples are included for both ONNX and Tensorflow frozen graphs.  These examples are based on the following repositories:
 * [Tensorflow: Google Research BERT](https://github.com/google-research/bert)
 * [Pytorch: huggingface, Pytorch-transformers, BERT](https://github.com/huggingface/pytorch-transformers)
 
-### Description: ONNX BERT model based on pytorch-transformers repository
+These models are somewhat complex in requiring multiple steps to prepare input, create a frozen model and then run the resultant combination.  In the sections below, we describe several aspects.
+* Background information: BERT model, GLUE input and how input data can be constructed
+* ONNX: How to create a PyTorch frozen ONNX model from existing BERT repository
+* Tensorflow: How to create a frozen Tensorflow model from an existing BERT repository
+* Test examples: Program script examples that demonstrate using frozen BERT models (PyTorch ONNX or Tensorflow) to run a sample input
+
+These descriptions are intended to provide an example for getting started with MIGraphX and BERT language models.  More complete development of programs are not covered.
+
+### BERT model, GLUE benchmark basics
+The General Language Understanding Evaluation ([GLUE benchmark](https://gluebenchmark.com/)) is a set of test resources that can be used for evaluating general Natural Language Processing (NLP) systems.  For more general understanding of GLUE, please see the link.
+
+For our demonstration purposes, we use the Microsoft Research Paraphase Corpus (MRPC) subtest from GLUE.  These tests compare two sentence and see if they are paraphrases of each other.  For example, the first two sentence from the "dev" list are:
+```
+He said the foodservice pie business doesn 't fit the company 's long-term growth strategy . 
+```
+and
+```
+The foodservice pie business does not fit our long-term growth strategy .
+```
+which MRPC labels as being paraphrases of the same topic.
+
+BERT models that process MRPC take four inputs for training or evaluation:
+* input_ids - this is a sequence of "tokens" where words from sentences above have been turned into numeric indices from a list of tokens.  BERT model we use takes as inputs a starting token [CLS], tokens for the first sentence, a separator token [SEP], tokens for the second sentence and a final separator token [SEP].  This tokenization is not unique to MIGraphX and hence we refer to BERT repositories for details.  A tokenized input for our two sentences is as follows.  The trailing zeros are unused tokens.
+```
+101 1124 1163 1103 11785 1200 14301 16288 1671 2144 112 189 4218 1103 1419 112 188 1263 118 1858 3213 5564 119 102 107 1109 11785 1200 14301 16288 1671 1674 1136 4218 1412 1263 118 1858 3213 5564 119 102 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+ 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+```
+* input_mask - this is a sequence of either 1 or 0 to indicate whether a token from input_ids are valid.  For our two sentences, it is thus
+```
+1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+```
+* sequence_ids - this is a sequence of either 1 or 0 to indicate whether the corresponding (valid) token is part of the first or second sentence.  For our two sentences, it is thus
+```
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+```
+* label - for training data, this is the label for the two sentences. For example, in MRPC a 1 indicates two sentences are paraphrases and a 0 indicates they are not.
+
+Part of the scripts that run BERT on benchmarks such as GLUE do the pre-processing to turn GLUE benchmark data inputs into the arguments represented above.  This pre-processing is not unique to MIGraphX so we refer to BERT repositories for additional details and sample codes.  Below, we assume this preprocessing has been done in creating a test driver to illustrate running BERT using MIGraphX.
+
+### ONNX: How to create a PyTorch frozen ONNX model from existing BERT repository
 
 Start by creating an ONNX file saved from pytorch-pretrained-transformers repository
 The first part here is to get sources of the pytorch repository
@@ -46,23 +85,6 @@ The torch.onnx.export call creates an ONNX model that expects the following thre
 * input_mask - 1 when means the corresponding input_id is valid, 0 means not valid
 * segment_ids - 0 means part of the first segment and 1 means part of the second segement
 
-2. Processing the GLUE benchmark files into format expected by the run_glue.py (and ONNX model) involves multiple steps as summarized by the following example for MRPC
+### Tensorflow: How to create a frozen Tensorflow model from an existing BERT repository
 
-MRPC training data file starts with a set of tab-separated lines where following is the first data line.  The first field ("1") suggests the two sentences are paraphrases.  The fourth field (starting with "He said...") is the first sentence.  The fifth field (starting with "The foodservice...") is the second sentence.
-```
-1       1355540 1355592 He said the foodservice pie business doesn 't fit the company 's long-term growth strategy .    " The foodservice pie business does not fit our long-term growth strategy .
-```
-
-The first and second sentences are tokenized, looking up each token in the BERT token list.  This results in the following tokens for the first sentence
-```
-1124,1163,1103,11785,1200,14301,16288,1671,2144,112,189,4218,1103,1419,112,188,1263,118,1858,3213,5564,119
-```
-and the following tokens for the second sentence
-```
-107,1109,11785,1200,14301,16288,1671,1674,1136,4218,1412,1263,118,1858,3213,5564,119
-```
-
-This combination results in the following values to be assigned to the ONNX model inputs:
-* input_ids - is assigned a [CLS] token, tokens for the first sentence, a [SEP] token, tokens for the second sentence and a [SEP] token.
-* input_mask - is assigned '1' values corresponding to the number of tokens (42) in input_ids, followed by 0 values.
-* segment_ids - is assigned 24 0 values for the first sentence, followed by 18 '1' values for the second sentence.
+### Test examples: Program script examples that demonstrate using frozen BERT models
