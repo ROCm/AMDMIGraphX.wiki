@@ -66,24 +66,54 @@ The first part here is to get sources of the pytorch repository
 ```
 prompt% git clone https://github.com/huggingface/pytorch-transformers
 ```
-The next step is to modify the pytorch/transformers/examples/run_glue.py script to dump an ONNX file after the training step completes.  We do this by adding the following code
-```
-with torch.no_grad():
-   model.eval()
-   torch.onnx.export(model(batch[0],batch[1],batch[2]),
-                     'bert_'+args.task_name.lower()+str(args.eval_batch_size)+'.onnx',verbose=True)
-```
-immediately following the code that says
+The next step is to modify the pytorch/transformers/examples/run_glue.py script to dump an ONNX file after the training step completes.  We do this by by finding the following code
 ```
 if args.output_mode == "classification":
    preds = np.argmax(preds, axis=1)
 elif args.output_mode == "regression":
    preds = np.squeeze(preds)
 ```
+and adding the following immediately after
+```
+with torch.no_grad():
+   model.eval()
+   torch.onnx.export(model(batch[0],batch[1],batch[2]),
+                     'bert_'+args.task_name.lower()+str(args.eval_batch_size)+'.onnx',verbose=True)
+```
+
 The torch.onnx.export call creates an ONNX model that expects the following three inputs of length sequence_mask:
-* input_ids - sequence of tokens
-* input_mask - 1 when means the corresponding input_id is valid, 0 means not valid
-* segment_ids - 0 means part of the first segment and 1 means part of the second segement
+* input_ids - sequence of tokens (batch[0])
+* input_mask - 1 when means the corresponding input_id is valid, 0 means not valid (batch[1])
+* segment_ids - 0 means part of the first segment and 1 means part of the second segement (batch[2])
+
+Once these modifications are made to the run_glue.py script, we execute the examples script with the following options to fine-tune a MRPC model and then dump an ONNX file
+```
+#!/bin/bash
+#
+# Script to fine-tune glue tasks and export to ONNX
+#
+#    git clone https://github.com/huggingface/pytorch-transformers
+#
+# Then run this script in the pytorch-transformers/examples directory
+#GLUE_TASK=${GLUE_TASK:="MRPC"}
+GLUE_TASK=${GLUE_TASK:="SST-2"}
+BERT_MODEL=${BERT_MODEL:="bert-base-cased"}
+GLUE_DATADIR=${GLUE_DATADIR:="/home/mev/source/migraphx_sample/glue/glue_data/${GLUE_TASK}"}
+OUTPUT_DIR=${OUTPUT_DIR:="./checkpoint/${GLUE_TASK}"}
+
+# run model to create checkpoints
+python3 run_glue.py \
+	--model_type bert \
+	--model_name_or_path ${BERT_MODEL} \
+	--per_gpu_eval_batch_size 1 \
+	--task_name ${GLUE_TASK} \
+	--do_eval \
+	--do_train \
+	--output_dir ${OUTPUT_DIR} \
+	--data_dir ${GLUE_DATADIR}
+	--data_dir ${GLUE_DATADIR}
+```
+By default, this results in "bert_mrpc1.onnx" but ONNX files for other GLUE benchmark tasks or batch sizes can also be created.
 
 ### Tensorflow: How to create a frozen Tensorflow model from an existing BERT repository
 
