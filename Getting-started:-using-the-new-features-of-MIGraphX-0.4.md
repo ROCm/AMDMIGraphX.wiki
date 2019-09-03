@@ -119,7 +119,7 @@ By default, this results in "bert_mrpc1.onnx" but ONNX files for other GLUE benc
 
 ### Test examples: Program script examples that demonstrate using frozen BERT models
 
-Below is an example code driver that uses the hard-coded GLUE data for MRPC from above as well as either an ONNX file or a frozen Tensorflow protobuf to run the first data point.
+Below is an example code driver that uses the hard-coded GLUE data for MRPC from above as well as either an ONNX file or a frozen Tensorflow protobuf to run the first data point.  Turning this into a more real application mostly involves replacing the hard-coded tokenized input with actual code from BERT.
 ```
 #include <iostream>
 #include <string>
