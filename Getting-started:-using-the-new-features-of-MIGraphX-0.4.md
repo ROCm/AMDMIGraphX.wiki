@@ -59,6 +59,8 @@ BERT models that process MRPC take four inputs for training or evaluation:
 
 Part of the scripts that run BERT on benchmarks such as GLUE do the pre-processing to turn GLUE benchmark data inputs into the arguments represented above.  This pre-processing is not unique to MIGraphX so we refer to BERT repositories for additional details and sample codes.  Below, we assume this preprocessing has been done in creating a test driver to illustrate running BERT using MIGraphX.
 
+Some further notes about how GLUE benchmark files can be turned into this representation are described [here](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Notes:-Preparing-GLUE-data-as-input-for-MIGraphX).
+
 ### ONNX: How to create a PyTorch frozen ONNX model from existing BERT repository
 
 Start by creating an ONNX file saved from pytorch-pretrained-transformers repository
