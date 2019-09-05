@@ -16,9 +16,9 @@ The APIs MIGraphX provides for quantization have been updated to the following:
 void quantize_fp16(program& prog, const std::vector<std::string>& ins_names = {"all"});
 ```
 By default, we convert all operators in the graph to fp16, so users can get a better performance compared to fp32 or
-even fp64. There is no change of the API call. Users can refer the Release 0.3 wiki for how to call it.
+fp64. There is no change of the API call, so users can refer the Release 0.3 wiki for how to call it.
 
-* The int8 quantization API is defined as
+* The INT8 quantization API is defined as
 ```
 void quantize_int8(program& prog,
                    const target& t,
@@ -26,17 +26,12 @@ void quantize_int8(program& prog,
                    const std::vector<std::string>& ins_names == {"dot", "convolution"});
 ```
 INT8 quantization API is more complex compared to that of the fp16 since it needs calibration data to determine the
-scales for operator inputs before such inputs are converted to INT8 type. As we know, INT8 data type can store data
-range of -128 ~ 127, large numbers will be truncated to this range and lose accuracy if we do not time a scale to make
-their values close to this range. In addition, INT8 is a integer, too smaller numbers will also lose accuracy if we do not
-amplify them to values close to this range. On the other hand, if no calibration data are provided, we just use a
-default scale value 64.0 (median of 0 ~ 128) as mentioned above.
+scales for operator inputs before the inputs are converted to INT8 type. As we know, INT8 data type can store data
+in the range of -128 ~ 127, large numbers will be truncated to this range and large errors are introduced if we do not multiply a scale to make their values close to this range. In addition, INT8 is a integer type, small numbers will also introduce large relative error if we do not amplify them to values close to this range. As mentioned above, if no calibration data are provided, we just use a default scale value 64.0 (median of 0 ~ 128) as mentioned above.
 
-INT8 quantization API also needs the input of target (either the cpu target or the gpu target) to specify the device to run
-the calibration data to compute the scales. 
+INT8 quantization API also needs the input of a target (either the cpu target or the gpu target) to specify the device to run the calibration data to compute the scales. 
 
-Finally, in contrast to the fp16 quantization that can apply to any operators we have in MIGRAPHX, INT8 quantization can
-only support the **dot** and the **convolution** operators, which are the default values of the last argument of the
+Finally, in contrast to the fp16 quantization that can apply to any operators we support in MIGRAPHX, INT8 quantization can only support the **dot** and the **convolution** operators, which are the default values of the last argument of the
 INT8 quantization API.
 
 ## BERT, natural language processing (NLP) model
