@@ -42,7 +42,8 @@ migraphx::program load_onnx_file(std::string file_name) {
 }
 
 // generate inputs of the program, this example uses the inputs as
-// the calibration data
+// the calibration data. Users can use whatever data they think reasonable
+// as the calibration data (but should pack the data in the same format)
 migraphx::program::parameter_map create_param_map(migraphx::program& p)
 {
     migraphx::program::parameter_map m;
@@ -54,7 +55,7 @@ migraphx::program::parameter_map create_param_map(migraphx::program& p)
     return m;
 }   
 
-// run the program on the target device using the inputs
+// run the program on the target device with the input
 void run_prog(migraphx::program p, const migraphx::target& t, 
               migraphx::parameter_map& inputs, std::vector<float>& result)
 {   
@@ -76,12 +77,15 @@ void run_prog(migraphx::program p, const migraphx::target& t,
 }   
 
 auto prog = load_onnx_file(file.onnx);
+// create inputs, also used as calibration data
 auto m = create_param_map(prog);
 std::vector<migraphx::program::parameter_map> cali = {m};
 migraphx::target gpu_t = migraphx::gpu::target{};
+// quantize the program
 migraphx::quantize_int8(prog, gpu_t, cali);
     
-std::vector<float> result; 
+std::vector<float> result;
+// run the program 
 run_prog(prog, gpu_t, m, result);
 ```
 
