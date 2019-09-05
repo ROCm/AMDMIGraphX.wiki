@@ -1,9 +1,29 @@
 ## New Features in MIGraphX 0.4
 MIGraphX 0.4 supports the following new features:
+* Additional operators support for new models and features
 * Quantization support for fp16 and int8
 * Support for NLP models, particularly BERT with both Tensorflow and ONNX examples
 
 This page provides examples and pointers of how to use these new features.
+
+## Additional operators support for new models
+Release 0.4 adds a few ONNX operators to support the quantization and one natural language processing model -- BERT. Based
+on the operator list in Release 0.2, the following operators are added:
+- **ArgMax**
+- **ArgMin**
+- **Clip**
+- **Cast**
+- **Erf**
+- **Flatten**
+- **Neg**
+- **Pow**
+- **ReduceMean**
+- **ReduceSum**
+- **Round**
+- **Rsqrt**
+- **Sign**
+- **Sqdiff**
+- **Sqrt**
 
 ## Quantization
 Release 0.4 adds support for INT8 quantization as well as FP16 previously introduced in release 0.3.  One aspect that int8 quantization differs from fp16 is that MIGraphX needs to determine "scale factors" to convert between fp32 and int8 values.  There are two methods of determining such scale factors:
