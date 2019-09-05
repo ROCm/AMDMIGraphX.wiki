@@ -7,13 +7,37 @@ This page provides examples and pointers of how to use these new features.
 
 ## Quantization
 Release 0.4 adds support for INT8 quantization as well as FP16 previously introduced in release 0.3.  One aspect that int8 quantization differs from fp16 is that MIGraphX needs to determine "scale factors" to convert between fp32 and int8 values.  There are two methods of determining such scale factors:
-* MIGraphX has built-in heuristics to pick factors or
-* MIGraphX quantization int8 quantization functions can accept as input a set of "calibration data". The model is run with this calibration data and scale factors are determined by measuring intermediate inputs.  The format of the quantization data is the same as data later used for evaluation
+* MIGraphX has built-in default scales (if no calibration data are provided) or
+* MIGraphX int8 quantization functions can accept as input a set of "calibration data". The model is run with this calibration data and scale factors are determined by measuring intermediate inputs.  The format of the quantization data is the same as data later used for evaluation
 
 The APIs MIGraphX provides for quantization have been updated to the following:
+* For fp16, we add a suffix to the API, and the updated quantize function becomes
 ```
-...to be added...
+void quantize_fp16(program& prog, const std::vector<std::string>& ins_names = {"all"});
 ```
+By default, we convert all operators in the graph to fp16, so users can get a better performance compared to fp32 or
+even fp64. There is no change of the API call. Users can refer the Release 0.3 wiki for how to call it.
+
+* The int8 quantization API is defined as
+```
+void quantize_int8(program& prog,
+                   const target& t,
+                   std::vector<program::parameter_map>& calibration,
+                   const std::vector<std::string>& ins_names == {"dot", "convolution"});
+```
+INT8 quantization API is more complex compared to that of the fp16 since it needs calibration data to determine the
+scales for operator inputs before such inputs are converted to INT8 type. As we know, INT8 data type can store data
+range of -128 ~ 127, large numbers will be truncated to this range and lose accuracy if we do not time a scale to make
+their values close to this range. In addition, INT8 is a integer, too smaller numbers will also lose accuracy if we do not
+amplify them to values close to this range. On the other hand, if no calibration data are provided, we just use a
+default scale value 64.0 (median of 0 ~ 128) as mentioned above.
+
+INT8 quantization API also needs the input of target (either the cpu target or the gpu target) to specify the device to run
+the calibration data to compute the scales. 
+
+Finally, in contrast to the fp16 quantization that can apply to any operators we have in MIGRAPHX, INT8 quantization can
+only support the **dot** and the **convolution** operators, which are the default values of the last argument of the
+INT8 quantization API.
 
 ## BERT, natural language processing (NLP) model
 Release 0.4 includes improvements so that MIGraphX can optimize the BERT NLP model.  Examples are included for both ONNX and Tensorflow frozen graphs.  These examples are based on the following repositories:
