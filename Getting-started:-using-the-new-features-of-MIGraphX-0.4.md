@@ -31,8 +31,59 @@ in the range of -128 ~ 127, large numbers will be truncated to this range and la
 
 INT8 quantization API also needs the input of a target (either the cpu target or the gpu target) to specify the device to run the calibration data to compute the scales. 
 
-Finally, in contrast to the fp16 quantization that can apply to any operators we support in MIGRAPHX, INT8 quantization can only support the **dot** and the **convolution** operators, which are the default values of the last argument of the
-INT8 quantization API.
+Finally, in contrast to the fp16 quantization that can apply to any operators we support in MIGRAPHX, INT8 quantization can only support the **dot** and the **convolution** operators, which are the default values of the last argument of the INT8 quantization API.
+
+The following code snapshot shows how to call the INT8 quantization API to quantize a program created from an onnx file and run the quantized program:
+```
+// load program from an onnx file
+migraphx::program load_onnx_file(std::string file_name) {
+    auto prog = migraphx::parse_onnx(file_name);
+    return prog;
+}
+
+// generate inputs of the program, this example uses the inputs as
+// the calibration data
+migraphx::program::parameter_map create_param_map(migraphx::program& p)
+{
+    migraphx::program::parameter_map m;
+    for (auto&& x : p.get_parameter_shapes())
+    {
+        m[x.first] = migraphx::generate_argument(x.second);
+    }
+    
+    return m;
+}   
+
+// run the program on the target device using the inputs
+void run_prog(migraphx::program p, const migraphx::target& t, 
+              migraphx::parameter_map& inputs, std::vector<float>& result)
+{   
+    p.compile(t); 
+    migraphx::program::parameter_map m;
+    for (auto &&x : p.get_parameter_shapes())
+    {
+        if (inputs.count(x.first) > 0)
+        {
+            m[x.first] = t.copy_to(inputs[x.first]);
+        }
+        else
+        {
+            m[x.first] = migraphx::generate_argument(x.second);
+        }
+    }
+    auto res_arg = t.copy_from(p.eval(m));
+    res_arg.visit([&](auto output) { result.assign(output.begin(), output.end()); });
+}   
+
+auto prog = load_onnx_file(file.onnx);
+auto m = create_param_map(prog);
+std::vector<migraphx::program::parameter_map> cali = {m};
+migraphx::target gpu_t = migraphx::gpu::target{};
+migraphx::quantize_int8(prog, gpu_t, cali);
+    
+std::vector<float> result; 
+run_prog(prog, gpu_t, m, result);
+```
 
 ## BERT, natural language processing (NLP) model
 Release 0.4 includes improvements so that MIGraphX can optimize the BERT NLP model.  Examples are included for both ONNX and Tensorflow frozen graphs.  These examples are based on the following repositories:
