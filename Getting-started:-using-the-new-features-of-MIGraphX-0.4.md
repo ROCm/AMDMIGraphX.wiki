@@ -11,7 +11,7 @@ Release 0.4 adds support for INT8 quantization as well as FP16 previously introd
 * MIGraphX int8 quantization functions can accept as input a set of "calibration data". The model is run with this calibration data and scale factors are determined by measuring intermediate inputs.  The format of the quantization data is the same as data later used for evaluation
 
 The APIs MIGraphX provides for quantization have been updated to the following:
-* For fp16, we add a suffix to the API, and the updated quantize function becomes
+* For fp16, we add a suffix to the API name, and the updated quantize function becomes
 ```
 void quantize_fp16(program& prog, const std::vector<std::string>& ins_names = {"all"});
 ```
