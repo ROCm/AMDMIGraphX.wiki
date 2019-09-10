@@ -34,8 +34,6 @@ Next, we need to export the saved model after training:
 ```
 def main(_):
 # ...
-# find these lines in the code and insert afterwards:
-#
     with tf.gfile.GFile(output_predict_file, "w") as writer:
       num_written_lines = 0
       tf.logging.info("***** Predict results *****")
@@ -50,9 +48,10 @@ def main(_):
         num_written_lines += 1 
     assert num_written_lines == num_actual_predict_examples
 
+# insert code here
   if FLAGS.do_train:  # optional to attach export to train flag
       estimator._export_to_tpu = False
-      estimator.export_savedmodel('saved_models', serving_input_fn)gg
+      estimator.export_savedmodel('saved_models', serving_input_fn)
 # ...
 ```
 
