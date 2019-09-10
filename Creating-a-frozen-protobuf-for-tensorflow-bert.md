@@ -1,6 +1,12 @@
-In order to support bert from tensorflow's official [repository](https://github.com/google-research/bert), a serving_input_fn for the estimator must be implemented.
+In order to support bert from tensorflow's official [repository](https://github.com/google-research/bert), a serving_input_fn for the estimator must be implemented in [run_classifier.py](https://github.com/google-research/bert/blob/master/run_classifier.py). In this script, insert the following function after importing all libraries and setting up flags:
 
 ```
+#...
+flags.DEFINE_integer(
+    "num_tpu_cores", 8,
+    "Only used if `use_tpu` is True. Total number of TPU cores to use.")
+
+# insert function here
 def serving_input_fn():
     label_ids = tf.placeholder(tf.int32, [None], name='label_ids')
     input_ids = tf.placeholder(tf.int32, [None, FLAGS.max_seq_length], name='input_ids')
@@ -27,10 +33,27 @@ probabilities = tf.nn.softmax(logits, axis=-1, name="output")
 Next, we need to export the saved model after training:
 ```
 def main(_):
-...
+# ...
+# find these lines in the code and insert afterwards:
+#
+    with tf.gfile.GFile(output_predict_file, "w") as writer:
+      num_written_lines = 0
+      tf.logging.info("***** Predict results *****")
+      for (i, prediction) in enumerate(result):
+        probabilities = prediction["probabilities"]
+        if i >= num_actual_predict_examples:
+          break
+        output_line = "\t".join(
+            str(class_probability)
+            for class_probability in probabilities) + "\n" 
+        writer.write(output_line)
+        num_written_lines += 1 
+    assert num_written_lines == num_actual_predict_examples
+
   if FLAGS.do_train:  # optional to attach export to train flag
       estimator._export_to_tpu = False
-      estimator.export_savedmodel('saved_models', serving_input_fn)
+      estimator.export_savedmodel('saved_models', serving_input_fn)gg
+# ...
 ```
 
 Run bert with the suggested arguments:
