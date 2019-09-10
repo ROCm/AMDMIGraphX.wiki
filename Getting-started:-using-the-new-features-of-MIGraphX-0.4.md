@@ -213,7 +213,7 @@ By default, this results in "bert_mrpc1.onnx" but ONNX files for other GLUE benc
 
 ### Tensorflow: How to create a frozen Tensorflow model from an existing BERT repository
 
-Described further [here](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Creating-a-frozen-protobuf-for-tensorflow-bert).
+Described further [here](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Notes:-creating-a-frozen-protobuf-for-tensorflow-bert).
 
 ### Test examples: Program script examples that demonstrate using frozen BERT models
 
