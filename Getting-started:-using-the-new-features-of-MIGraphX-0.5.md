@@ -10,4 +10,4 @@ MIGraphX 0.5 is primarily a performance and bugfix release.  The release include
 
 ## driver
 
-## pytho
+## python
