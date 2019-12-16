@@ -23,5 +23,8 @@ Commands:
     verify
     compile
 ```
-To measure performance from an ONNX file 
+For example, the following command measures performance running an ONNX file using the driver
+```
+/opt/rocm/bin/migraphx-driver perf --onnx /home/mev/source/migraphx_onnx/torchvision/resnet50i64.onnx 
+```
 ## python
