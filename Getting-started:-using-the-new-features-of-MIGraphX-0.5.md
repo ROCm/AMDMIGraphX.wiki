@@ -8,5 +8,20 @@ MIGraphX 0.5 is primarily a performance and bugfix release.  The release include
 * A driver for exercising migraphx
 
 ## driver
+There is a new driver as /opt/rocm/bin/migraphx-driver.  The --help command shows options available
+```
+prompt$ /opt/rocm/bin/migraphx-driver --help
 
+    -h, --help
+        Show help
+
+Commands:
+    perf
+    params
+    read
+    run
+    verify
+    compile
+```
+To measure performance from an ONNX file 
 ## python
