@@ -55,9 +55,6 @@ ret, frame = cap.read()
 model = migraphx.parse_onnx("resnet50.onnx")
 model.compile(migraphx.get_target("gpu"))
 
-# declare the parameters
-params = {}
-
 # get labels
 with open('imagenet_class_index.json') as json_data:
     class_idx = json.load(json_data)
@@ -81,11 +78,9 @@ while (True):
         # display the frame
         cv2.imshow('frame',cropped)
 
-        params['0'] = migraphx.argument(image)
+        migraphx_result = model.run({'0':migraphx.argument(image)})
 
-        tmp_result = migraphx.from_gpu(model.run(params))
-
-        result = np.array(model.run(params),copy=False)
+        result = np.array(migraphx_result,copy=False)
 
         idx = np.argmax(result[0])
 
