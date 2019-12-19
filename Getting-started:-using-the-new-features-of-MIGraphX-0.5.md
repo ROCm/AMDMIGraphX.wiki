@@ -84,7 +84,7 @@ while (True):
 
         idx = np.argmax(result[0])
 
-        print idx2label[idx], " ", result[0][idx]
+        print(idx2label[idx], " ", result[0][idx])
 
     if cv2.waitKey(1) & 0xFF == ord('q'):
         break
