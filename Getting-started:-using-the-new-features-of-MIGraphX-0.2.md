@@ -499,6 +499,12 @@ The python program generates the same results as the C++ program.
 
 The changed pytorch file is also attached as <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/seq2seq.py">seq2seq.py</a> that can do the training and export the encoder and decoder onnx files.
 
+From Rel0.6, MIGraphX add a feature to support multiple program outputs, so the above changes to make a model have only
+one output is unnecessary anymore. We can use the model trained from the <a
+href="https://pytorch.org/tutorials/intermediate/seq2seq_translation_tutorial.html">seq2seq example</a> directly, and we
+changed the inference program <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/seq2seq_rel0.6.py">seq2seq.py</a>
+accordinly.
+
 ## An Overview on Tensorflow Protobuf Support in 0.2 (Experimental)
 
 Beginning with 0.2, we support tensorflow protobuf files with the following constraints:
