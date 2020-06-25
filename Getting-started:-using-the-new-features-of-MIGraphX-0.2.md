@@ -502,7 +502,7 @@ The changed pytorch file is also attached as <a href="https://raw.githubusercont
 From Rel0.6, MIGraphX add a feature to support multiple program outputs, so the above changes to make a model have only
 one output is unnecessary anymore. We can use the model trained from the <a
 href="https://pytorch.org/tutorials/intermediate/seq2seq_translation_tutorial.html">seq2seq example</a> directly, and we
-changed the inference program <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/seq2seq_rel0.6.py">seq2seq.py</a>
+changed the inference program <a href="https://raw.githubusercontent.com/wiki/ROCmSoftwarePlatform/AMDMIGraphX/seq2seq_rel0.6.tar">seq2seq.tar</a>
 accordinly.
 
 ## An Overview on Tensorflow Protobuf Support in 0.2 (Experimental)
