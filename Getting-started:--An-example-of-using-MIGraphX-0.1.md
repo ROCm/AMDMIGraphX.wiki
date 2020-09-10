@@ -82,7 +82,7 @@ auto resarg = prog.eval(m);
 ```
 the final step is to copy back the results from the GPU to our application:
 ```
-argument result = gpu::from_gpu(resarg);
+argument result = gpu::from_gpu(resarg[0]);
 ```
 The final thing to note is how memory on the GPU is deallocated.  MIGraphX uses the C++ std::unique_ptr mechanism for garbage-collected memory, including for pointers to GPU memory that are stored in our parameter_map object (m).  When the parameter_map object is deleted, the destructor can also deallocate GPU memory if the pointers to GPU memory it contains have no other references.
 
@@ -132,7 +132,7 @@ int main(void){
   auto resarg = prog.eval(m);
 
   // fetching the result
-  argument result = gpu::from_gpu(resarg);
+  argument result = gpu::from_gpu(resarg[0]);
 }
 ```
 The Makefile for this file is as follows
