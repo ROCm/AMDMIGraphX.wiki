@@ -32,7 +32,7 @@ cget -p $PREFIX ignore \
     ROCmSoftwarePlatform/MIOpen \
     ROCmSoftwarePlatform/MIOpenGEMM \
     ROCmSoftwarePlatform/rocBLAS
-cget -p $PREFIX init --cxx /opt/rocm/llvm/bin/clang++
+cget -p $PREFIX init --cxx /opt/rocm/bin/hcc
 cget -p $PREFIX install -f ${REQ_FILE_DIR}dev-requirements.txt
 cget -p $PREFIX install oneapi-src/oneDNN@v1.7
 
