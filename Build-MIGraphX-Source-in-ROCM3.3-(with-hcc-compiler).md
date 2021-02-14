@@ -6,9 +6,9 @@ than the `clang++' in ROCm3.7 or later releases.
 
 The dependencies required to build MIGraphX source are the same and listed
 [here](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX#prerequisites). They can be downloaded and installed one by one 
-manually or throught a script [install_prereqs_rocm3.3.sh](). To install them one by one manually, you can refer to 
+manually or throught a script [install_prereqs_rocm3.3.sh](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/install_prereqs_rocm3.3.sh). To install them one by one manually, you can refer to 
 the corresponding website for the build and installation instructions. To use the script to install them, you can 
-download this script [install_prereqs_rocm3.3.sh]() and copy it to the location as
+download this script [install_prereqs_rocm3.3.sh](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/install_prereqs_rocm3.3.sh) and copy it to the location as
 `$migraphx_dir/tools/install_prereqs_rocm3.3.sh`, then run the command `./tools/install_prereqs_rocm3.3.sh`.
 
 By default, all dependencies are installed at the default location /usr/local and are accessible by all users. For the default 
@@ -75,8 +75,8 @@ Again, the difference is the compiler used here.
 
 
 ## Build use the docker file.
-We provide a docker file [hcc.docker]() to build a docker container that includes all the dependencies. You can download
-this docker file to the project folder, use the following commands to build and create a contaier.
+We provide a docker file [hcc.docker](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/hcc.docker) to build a docker container that includes all the dependencies. You can download
+this docker file to the project folder, use the following commands to build and create a container.
 
 The easiest way to setup the development environment is to use docker. With the docker file, you can build an docker image as:
 
