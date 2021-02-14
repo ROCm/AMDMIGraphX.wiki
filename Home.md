@@ -9,7 +9,7 @@ Welcome to the MIGraphX wiki!
 
 ## Pages for developers
 - <a href="https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Developer's-Guide">Developer's Guide</a>
-- <a href="https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Build-MIGraphX-Source-in-ROCM3.3-(with-hcc-compiler)">How to build MIGraphX in ROCm3.3</a>
+- <a href="https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Build-MIGraphX-Source-in-ROCm3.3.md">How to build MIGraphX in ROCm3.3</a>
 - <a href="https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/resnext-,-a-case-study-demonstrating-the-importance-of-library-tuning">Resnext - a case study demonstrating the importance of library tuning</a>
 
 
