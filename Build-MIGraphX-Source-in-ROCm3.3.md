@@ -88,5 +88,5 @@ Then to enter the developement environment use `docker run`:
 
 In the docker container, all the required dependencies are already installed, so users can just go to the folder
 `/code/AMDMIGraphX` and follow the steps in the above [Use cmake to build MIGraphX]
-() section to build MIGraphX source.
+(https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Build-MIGraphX-Source-in-ROCm3.3#use-cmake-to-build-migraphx-source) section to build MIGraphX source.
 
