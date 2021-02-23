@@ -26,7 +26,7 @@ sudo apt install linux-headers-4.18.0-25-generic linux-image-4.18.0-25-generic  
 Then you can optionally lock the kernel driver to 4.18 during booting as:
 
 ```
-# (optional) lock the kernel driver to 4.18 in during booting
+# (optional) lock the kernel driver to 4.18 during booting
 sudo sh -c 'echo "GRUB_DEFAULT=\"Advanced options for Ubuntu>Ubuntu, with Linux 4.18.0-25-generic\"" >> /etc/default/grub'
 
 # Update the grub
