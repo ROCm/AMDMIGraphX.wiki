@@ -28,7 +28,9 @@ pip3 install https://github.com/RadeonOpenCompute/rbuild/archive/master.tar.gz
 rbuild build -d depend -B build --cxx=/opt/rocm/bin/hcc
 ```
 
-then all the prerequisites are in the folder `depend`, and MIGraphX is built in the `build` directory. Again, the difference is the compiler used here. Also note that if you meet the error of `rbuild: command not found`, you need to export PATH as `export PATH=$HOME/.local/bin:$PATH` to add the folder for `rbuild` to `PATH`.
+then all the prerequisites are in the folder `depend`, and MIGraphX is built in the `build` directory. Again, the difference is the compiler used here. 
+
+Also note that you may meet the error of rbuild: command not found. It is because rbuild is installed at $HOME/.local/bin, which is not in PATH. You can either export PATH as export PATH=$HOME/.local/bin:$PATH to add the folder to PATH or add the option --prefix /usr/local in the pip3 command when installing rbuild.
 
 
 ## Use cmake to build MIGraphX source
