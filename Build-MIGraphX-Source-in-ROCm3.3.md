@@ -112,5 +112,3 @@ Finally, MIGraphX libs can be installed as:
 ```
 make install
 ```
-
-Note that the only different from building the source in ROCm3.7 is that the compiler is `hcc` here.
