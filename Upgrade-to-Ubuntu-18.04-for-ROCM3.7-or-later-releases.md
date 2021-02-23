@@ -2,7 +2,7 @@ The support of Ubuntu 16.04 for ROCm3.7 has been dropped. For Ubuntu 18.04, the 
 
 There are two options to do the upgrade. 
 1) Reinstall your OS with Ubuntu18.04
-2) Upgrade Ubuntu 16.04 to Ubuntu 18.04 following the [steps](https://www.cyberciti.biz/faq/how-to-upgrade-ubuntu-16-04-to-18-04-lts-using-terminal/).
+2) Upgrade Ubuntu 16.04 to Ubuntu 18.04. You can following some online [steps](https://www.cyberciti.biz/faq/how-to-upgrade-ubuntu-16-04-to-18-04-lts-using-terminal/), for example.
 
 After the upgrade is done, you can check the base kernel driver version with
 
