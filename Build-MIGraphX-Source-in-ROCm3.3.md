@@ -9,7 +9,7 @@ They are two ways to build MIGraphX source in ROCm3.3, the first one is using th
 In this approach, we use the [rbuild](https://github.com/RadeonOpenCompute/rbuild) build tool to
 build MIGraphX. The specific steps are as follows:
 
-1) Install rocm-cmake, pip3, rocblas, and with the command
+1) Install rocm-cmake, pip3, and rocblas with the command
 
 ```
 sudo apt update && sudo apt install -y rocm-cmake python3-pip rocblas
