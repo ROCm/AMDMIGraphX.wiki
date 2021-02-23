@@ -32,36 +32,48 @@ then all the prerequisites are in the folder `depend`, and MIGraphX is built in 
 
 ## Use cmake to build MIGraphX source
 
+### Install prerequistes
+
 The prerequisites required to build MIGraphX source are the same as that in ROCm3.6 and are listed
 [here](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX#prerequisites). They can be installed with three approaches (you can choose anyone from them):
 
 1) Use the rbuild command
 
-The steps here is the same as in the previous [section](
+The steps here is the same as in the previous [section](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Build-MIGraphX-Source-in-ROCm3.3#use-the-rocm-build-tool-rbuild). After running the rbuild command, all the prerequisites are in the folder `depend`.
 
 2) Use a script [install_prereqs_rocm3.3.sh](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/install_prereqs_rocm3.3.sh) 
 
-Specifically, you can download this script [install_prereqs_rocm3.3.sh](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/install_prereqs_rocm3.3.sh) and copy it to the location as
+You can download a script [install_prereqs_rocm3.3.sh](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/install_prereqs_rocm3.3.sh) and copy it to the location as
 `$migraphx_dir/tools/install_prereqs_rocm3.3.sh`, then run the command `./tools/install_prereqs_rocm3.3.sh`.
 
 By default, all prerequisites are installed at the default location `/usr/local` and are accessible by all users. For the default 
 location, `sudo` is required to run the script. You can also specify a location at which the prerequisites are installed using 
 the command `./tools/install_prereqs_rocm3.3.sh $your_loc`.)
 
-downloaded and installed one by one 
-manually or through a script [install_prereqs_rocm3.3.sh](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/install_prereqs_rocm3.3.sh). 
-To install them one by one manually, you can refer to 
-the corresponding websites for the build and installation instructions. To use the script to install them, you can 
-download this script [install_prereqs_rocm3.3.sh](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/install_prereqs_rocm3.3.sh) and copy it to the location as
-`$migraphx_dir/tools/install_prereqs_rocm3.3.sh`, then run the command `./tools/install_prereqs_rocm3.3.sh`.
+3) Use a docker container
+We provide a docker file [hcc.docker](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/hcc.docker) that can be used to build a docker image with all the prerequisites installed. 
 
-By default, all prerequisites are installed at the default location `/usr/local` and are accessible by all users. For the default 
-location, `sudo` is required to run the script. You can also specify a location at which the prerequisites are installed using 
-the command `./tools/install_prereqs_rocm3.3.sh $your_loc`.) 
+You can download this docker file and copy it to the project folder, then run the following command to build a docker image.
+
+```
+docker build -t migraphx:rocm3.3 -f hcc.docker .
+```
+
+To enter the developement environment use `docker run`:
+
+```
+docker run --device='/dev/kfd' --device='/dev/dri' -v=`pwd`:/code/AMDMIGraphX -w /code/AMDMIGraphX --group-add video -it migraphx:rocm3.3
+```
+
+In the docker container, all the required prerequisites are already installed, so users can just go to the folder
+`/code/AMDMIGraphX` and follow the steps in the next section to build MIGraphX source.
+
+
+### Build MIGraphX source
 
 With the prerequisites installed successfully, MIGraphX source code can be built as:
 
-1) Go to the preject folder and create a build directory:
+1) Go to the project folder and create a `build` directory:
 
 ```
 mkdir build
@@ -73,12 +85,12 @@ cd build
 ```
 CXX=/opt/rocm/bin/hcc cmake ..
 ```
+
 Otherwise, you need to set `-DCMAKE_PREFIX_PATH=$your_loc` to configure the cmake as:
 
 ```
 CXX=/opt/rocm/bin/hcc cmake -DCMAKE_PREFIX_PATH=$your_loc ..
 ```
-
 
 3) Build MIGraphX source code
 
@@ -92,26 +104,10 @@ Correctness can be verified as:
 make -j$(nproc) check
 ```
 
-MIGraphX libs can be installed as:
+Finally, MIGraphX libs can be installed as:
 
 ```
 make install
 ```
 
 Note that the only different from building the source in ROCm3.7 is that the compiler is `hcc` here.
-
-
-
-## Build use the docker file.
-We provide a docker file [hcc.docker](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/hcc.docker) to build a docker container that includes all the prerequisites. You can download
-this docker file to the project folder, use the following commands to build and create a container.
-
-    docker build -t migraphx:rocm3.3 -f hcc.docker .
-
-Then to enter the developement environment use `docker run`:
-
-    docker run --device='/dev/kfd' --device='/dev/dri' -v=`pwd`:/code/AMDMIGraphX -w /code/AMDMIGraphX --group-add video -it migraphx:rocm3.3
-
-In the docker container, all the required prerequisites are already installed, so users can just go to the folder
-`/code/AMDMIGraphX` and follow the steps in the above [Use cmake to build MIGraphX](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Build-MIGraphX-Source-in-ROCm3.3#use-cmake-to-build-migraphx-source) section to build MIGraphX source.
-
