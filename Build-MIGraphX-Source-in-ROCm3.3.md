@@ -16,7 +16,7 @@ sudo apt update && sudo apt install -y rocm-cmake python3-pip rocblas
 ```
 Note that we do not install the `miopen-hip` package since the [MIOpen](https://github.com/ROCmSoftwarePlatform/MIOpen) contained in ROCm3.3 is out of date. We will install MIOpen through the rbuild command in step 3).
 
-2) Install [rbuild](https://github.com/RadeonOpenCompute/rbuild) (sudo may be required here.)
+2) Install [rbuild](https://github.com/RadeonOpenCompute/rbuild) (`sudo` may be required here.)
 
 ```
 pip3 install https://github.com/RadeonOpenCompute/rbuild/archive/master.tar.gz
