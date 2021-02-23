@@ -2,7 +2,7 @@ Build MIGraphX source in ROCm3.3 is very similar as that in ROCm3.7 as described
 [webpage](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX). The only difference is that the compiler in ROCm3.3 is `hcc` rather
 than the `clang++` in ROCm3.7 or later releases.
 
-They are three ways to build MIGraphX source in ROCm3.3, the first one is using the ROCm build tool [rbuild](https://github.com/RadeonOpenCompute/rbuild) with only one command. The second approach is building the prerequisites, configuring cmake, and building the source code, and the last approach is using a docker image to set up the development environment, then build MIGraphX source code inside the docker container.
+They are two ways to build MIGraphX source in ROCm3.3, the first one is using the ROCm build tool [rbuild](https://github.com/RadeonOpenCompute/rbuild) with only one command. The second approach is installing the prerequisites, configuring cmake, and building the source code.
 
 ## Use the ROCm build tool [rbuild](https://github.com/RadeonOpenCompute/rbuild).
 
