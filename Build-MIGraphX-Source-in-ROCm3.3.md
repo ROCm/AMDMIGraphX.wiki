@@ -34,7 +34,7 @@ then all the prerequisites are in the folder `depend`, and MIGraphX is built in 
 
 ### Install prerequistes
 
-The prerequisites required to build MIGraphX source are the same as that in ROCm3.6 and are listed
+The prerequisites required to build MIGraphX source are the same as that in ROCm3.7 and are listed
 [here](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX#prerequisites). They can be installed with three approaches (you can choose anyone from them):
 
 1) Use the rbuild command
