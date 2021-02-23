@@ -33,5 +33,5 @@ sudo sh -c 'echo "GRUB_DEFAULT=\"Advanced options for Ubuntu>Ubuntu, with Linux 
 sudo update-grub
 ```
 
-After rebooting your machine, you should be able to install and call ROCm3.7 and later releases correctly.
+After rebooting your machine, you should be able to install and call ROCm3.7 and later ROCm releases correctly.
  
