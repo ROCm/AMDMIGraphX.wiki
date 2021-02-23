@@ -51,6 +51,7 @@ location, `sudo` is required to run the script. You can also specify a location 
 the command `./tools/install_prereqs_rocm3.3.sh $your_loc`.)
 
 3) Use a docker container
+
 We provide a docker file [hcc.docker](https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/hcc.docker) that can be used to build a docker image with all the prerequisites installed. 
 
 You can download this docker file and copy it to the project folder, then run the following command to build a docker image.
