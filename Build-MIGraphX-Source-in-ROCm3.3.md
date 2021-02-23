@@ -81,7 +81,9 @@ mkdir build
 cd build
 ```
 
-2) Configure the cmake. If the prerequisites are installed at the default location `/usr/local`, the command is:
+2) Configure the cmake 
+
+If the prerequisites are installed at the default location `/usr/local`, the command is:
 
 ```
 CXX=/opt/rocm/bin/hcc cmake ..
