@@ -9,7 +9,7 @@ sudo apt update && sudo apt install -y python3-pip
 pip3 install onnx==1.7.0 numpy==1.18.5 typing==3.7.4 pytest==6.0.1
 
 # install rbuild to build dependencies
-pip3 install https://github.com/RadeonOpenCompute/rbuild/archive/master.tar.gz
+pip3 install --prefix=/usr/local https://github.com/RadeonOpenCompute/rbuild/archive/master.tar.gz
 
 # rocblas and miopen
 sudo apt update && apt install -y rocblas
