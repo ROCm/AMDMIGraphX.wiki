@@ -23,7 +23,7 @@ sudo apt update
 sudo apt install linux-headers-4.18.0-25-generic linux-image-4.18.0-25-generic  linux-modules-4.18.0-25-generic linux-modules-extra-4.18.0-25-generic -y
 ```
 
-Then you can lock the kernel driver to 4.18 during booting as:
+Then you can optionally lock the kernel driver to 4.18 during booting as:
 
 ```
 # (optional) lock the kernel driver to 4.18 in during booting
