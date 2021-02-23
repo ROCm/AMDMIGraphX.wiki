@@ -32,3 +32,6 @@ sudo sh -c 'echo "GRUB_DEFAULT=\"Advanced options for Ubuntu>Ubuntu, with Linux 
 # Update the grub
 sudo update-grub
 ```
+
+After rebooting your machine, you should install and call ROCm3.7 and later releases correctly.
+ 
