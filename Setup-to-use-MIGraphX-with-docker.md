@@ -6,4 +6,5 @@ Before building the docker you will need to install at least the driver on the h
     sudo apt-get update
     sudo apt-get -y install rocm-dkms && sudo reboot
 
+Here is the [migraphx.docker](migraphx.docker) file.
 
