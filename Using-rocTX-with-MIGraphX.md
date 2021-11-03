@@ -23,7 +23,7 @@ Example CMD: `rocprof --hip-trace --roctx-trace --flush-rate 10ms --timestamp on
 
 ## rocTX Helper Script
 Simply provide `--onnx_file` and if needed `--migraphx_args` to `roctx.py` file in `AMDMIGraphX\tools`. Example command line is given below:<br>
-`python roctx.py --run --onnx_file ../../../AMDMIGraphX/fcn-resnet50-11.onnx --migraphx_args "--onnx --gpu" --out tempOut`
+`python roctx.py --run '--onnx --gpu ../../../AMDMIGraphX/fcn-resnet50-11.onnx' --out outfolder`
 
 After this, an output similar to the following will be printed on your terminal.
 ![](https://i.imgur.com/UbYHOA3.png)
