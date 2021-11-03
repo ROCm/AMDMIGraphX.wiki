@@ -5,8 +5,8 @@ Welcome to the MIGraphX wiki!
 - <a href="https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Getting-started:-using-the-new-features-of-MIGraphX-0.4">Getting started: using new features of MIGraphX 0.4</a>
 - <a href="https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Getting-started:-using-the-new-features-of-MIGraphX-0.3">Getting started: using new features of MIGraphX 0.3</a>
 - <a href="https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Getting-started:-using-the-new-features-of-MIGraphX-0.2">Getting started: using new features of MIGraphX 0.2</a>
-- <a href="https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Getting-started:--An-example-of-using-MIGraphX-0.1">Getting started: An example of using MIGraphX 0.1</a>'
-- <a href="https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Using-rocTX-with-MIGraphX">Using rocTX with MIGraphX</a>'
+- <a href="https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Getting-started:--An-example-of-using-MIGraphX-0.1">Getting started: An example of using MIGraphX 0.1</a>
+- <a href="https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Using-rocTX-with-MIGraphX">Using rocTX with MIGraphX</a>
 
 
 ## Pages for developers
