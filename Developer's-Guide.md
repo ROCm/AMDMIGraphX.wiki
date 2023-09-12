@@ -125,6 +125,7 @@ See also:
 * [CppCoreGuidelines: P.1: Express ideas directly in code](https://github.com/isocpp/CppCoreGuidelines/blob/master/CppCoreGuidelines.md#p1-express-ideas-directly-in-code)
 * [Better Code](http://sean-parent.stlab.cc/presentations/2017-01-25-better-code/2017-01-25-better-code.pdf)
 * [GoingNative 2013 C++ Seasoning](https://www.youtube.com/watch?v=W2tWOdzgXHA)
+* [CppCon 2016: Marshall Clow “STL Algorithms - why you should use them, and how to write your own"](https://www.youtube.com/watch?v=h4Jl1fk3MkQ)
 * [C++Now 2019: Conor Hoekstra “Algorithm Intuition”](https://www.youtube.com/watch?v=48gV1SNm3WA&list=PL_AKIMJc4roW3jQgghyouFoX15m84YYB0&index=51)
 
 Type Erasure
