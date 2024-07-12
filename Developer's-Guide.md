@@ -1,6 +1,11 @@
 Developer's Guide
 =================
 
+Introduction to MIGraphX
+------------------------
+See the dev_intro document: https://github.com/ROCm/AMDMIGraphX/blob/develop/docs/dev/dev_intro.rst
+
+
 Contributing
 ------------
 
