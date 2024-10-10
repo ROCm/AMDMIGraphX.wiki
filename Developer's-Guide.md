@@ -13,8 +13,8 @@ All pull requests submitted will go through jenkins testing and review. To pass 
 
 1. There are no warnings when building.
 2. The output of `make analyze` produces no diagnostics.
-3. The code is formatted with `clang-format-5.0`.
-4. All unit tests pass on both gcc and hcc when running `make check`.
+3. The code is formatted with `tools/format.py`.
+4. All unit tests pass on both gcc and clang++ when running `make check`.
 
 First, a pull request should be for one feature. Do not submit pull requests with multiple features in it. Consider splitting it into multiple smaller pull requests.
 
