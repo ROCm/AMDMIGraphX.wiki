@@ -6,6 +6,7 @@ Welcome to the MIGraphX wiki!
 ## Pages for developers
 - <a href="https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Developer's-Guide">Developer's Guide</a>
 - <a href="https://github.com/ROCmSoftwarePlatform/AMDMIGraphX/wiki/Dynamic-Shapes-Design">Dynamic Shapes Design</a>
+- <a href="https://github.com/ROCm/AMDMIGraphX/wiki/Developer-information-from-closed-issues">Information from Closed Issues</a>
 
 
 ## Older documents
